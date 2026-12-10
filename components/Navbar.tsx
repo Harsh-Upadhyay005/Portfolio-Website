@@ -1,21 +1,22 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Menu, X, Github, Linkedin, Mail, Twitter, Sun, Moon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Menu, X, Github, Linkedin, Mail, Twitter } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { useTheme } from "./ThemeProvider";
+import ThemeToggleButton from "./ThemeToggleButton";
 
 export default function Navbar() {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
-  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
 
       // Detect active section
-      const sections = ["about", "skills", "education", "hackathons", "projects", "contact"];
+      const sections = ["about", "skills", "blog", "hackathons", "projects", "contact"];
       let current = "";
       for (const id of sections) {
         const el = document.getElementById(id);
@@ -37,13 +38,16 @@ export default function Navbar() {
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });
       setIsOpen(false);
+    } else {
+      setIsOpen(false);
+      router.push(`/#${id}`);
     }
   };
 
   const navLinks = [
     { name: "About", id: "about" },
     { name: "Skills", id: "skills" },
-    { name: "Education", id: "education" },
+    { name: "Blog", id: "blog" },
     { name: "Hackathons", id: "hackathons" },
     { name: "Projects", id: "projects" },
   ];
@@ -57,11 +61,10 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled 
-          ? "bg-white/80 dark:bg-zinc-950/40 backdrop-blur-xl border-b border-black/10 dark:border-white/10 shadow-sm" 
-          : "bg-transparent backdrop-blur-none"
-      }`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
+        ? "bg-white/80 dark:bg-zinc-950/40 backdrop-blur-xl border-b border-black/10 dark:border-white/10 shadow-sm"
+        : "bg-transparent backdrop-blur-none"
+        }`}
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-3">
@@ -76,7 +79,7 @@ export default function Navbar() {
               animate={{ y: [0, -2, 0] }}
               transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
             >
-              <motion.div 
+              <motion.div
                 className="absolute inset-0 bg-gradient-to-r from-orange-500/30 via-amber-500/30 to-yellow-500/30 rounded-full blur-lg opacity-0 group-hover:opacity-80 transition-opacity duration-500"
                 animate={{ scale: [1, 1.1, 1] }}
                 transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
@@ -85,7 +88,7 @@ export default function Navbar() {
                 src="/logo.svg"
                 alt="Harsh Logo"
                 className="relative w-10 h-10 sm:w-12 sm:h-12 object-contain filter drop-shadow-sm dark:drop-shadow-[0_0_12px_rgba(255,255,255,0.2)]"
-                whileHover={{ 
+                whileHover={{
                   scale: 1.12,
                   filter: "drop-shadow(0 0 16px rgba(249, 115, 22, 0.5))",
                   transition: { duration: 0.25 }
@@ -103,11 +106,10 @@ export default function Navbar() {
                 <button
                   key={link.id}
                   onClick={() => scrollToSection(link.id)}
-                  className={`relative text-sm lg:text-base px-3 py-2 rounded-lg transition-colors cursor-pointer ${
-                    isActive 
-                      ? "text-zinc-900 dark:text-white" 
-                      : "text-zinc-500 hover:text-zinc-900 dark:text-gray-400 dark:hover:text-white"
-                  }`}
+                  className={`relative text-sm lg:text-base px-3 py-2 rounded-lg transition-colors cursor-pointer ${isActive
+                    ? "text-zinc-900 dark:text-white"
+                    : "text-zinc-500 hover:text-zinc-900 dark:text-gray-400 dark:hover:text-white"
+                    }`}
                 >
                   {isActive && (
                     <motion.div
@@ -144,38 +146,19 @@ export default function Navbar() {
                 <social.icon className="w-[18px] h-[18px]" />
               </motion.a>
             ))}
-            
+
             <div className="w-px h-5 bg-zinc-300 dark:bg-zinc-700 mx-1" />
 
-            <motion.button
-              onClick={toggleTheme}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="p-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 border-zinc-200 dark:bg-zinc-800/60 dark:hover:bg-zinc-700/60 border dark:border-zinc-700/50 transition-colors cursor-pointer"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4 text-yellow-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-zinc-900" />
-              )}
-            </motion.button>
+            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+              <ThemeToggleButton className="p-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 border-zinc-200 dark:bg-zinc-800/60 dark:hover:bg-zinc-700/60 border dark:border-zinc-700/50 transition-colors cursor-pointer flex items-center justify-center" />
+            </motion.div>
           </div>
 
           {/* Mobile menu button */}
           <div className="md:hidden flex items-center gap-3">
-            <motion.button
-              onClick={toggleTheme}
-              whileTap={{ scale: 0.9 }}
-              className="p-2 rounded-lg bg-zinc-100 border-zinc-200 dark:bg-zinc-800/60 border dark:border-zinc-700/50 cursor-pointer"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4 text-yellow-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-zinc-900" />
-              )}
-            </motion.button>
+            <motion.div whileTap={{ scale: 0.9 }}>
+              <ThemeToggleButton className="p-2 rounded-lg bg-zinc-100 border-zinc-200 dark:bg-zinc-800/60 border dark:border-zinc-700/50 cursor-pointer flex items-center justify-center" />
+            </motion.div>
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="text-zinc-900 dark:text-white p-1 cursor-pointer"
@@ -205,11 +188,10 @@ export default function Navbar() {
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: index * 0.05 }}
-                    className={`block w-full text-left px-4 py-2.5 rounded-xl transition-colors cursor-pointer ${
-                      isActive 
-                        ? "bg-black/5 text-zinc-900 dark:bg-white/10 dark:text-white font-medium" 
-                        : "text-zinc-600 hover:text-zinc-900 hover:bg-black/5 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/5"
-                    }`}
+                    className={`block w-full text-left px-4 py-2.5 rounded-xl transition-colors cursor-pointer ${isActive
+                      ? "bg-black/5 text-zinc-900 dark:bg-white/10 dark:text-white font-medium"
+                      : "text-zinc-600 hover:text-zinc-900 hover:bg-black/5 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/5"
+                      }`}
                   >
                     <span className="flex items-center gap-3">
                       {isActive && <span className="w-1.5 h-1.5 rounded-full bg-orange-500 dark:bg-yellow-400" />}

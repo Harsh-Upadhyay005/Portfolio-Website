@@ -19,8 +19,8 @@ export default function Footer() {
   const quickLinks = [
     { label: "About", href: "#about" },
     { label: "Skills", href: "#skills" },
-    { label: "Education", href: "#education" },
-    { label: "Resume", href: "#resume" },
+    { label: "Blog", href: "#blog" },
+    { label: "Hackathons", href: "#hackathons" },
     { label: "Projects", href: "#projects" },
   ];
 

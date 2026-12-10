@@ -57,7 +57,7 @@ const certifications = [
     provider: "Apna College",
     icon: Code,
     iconColor: "#10B981",
-    certUrl: "certificates/web-development.pdf",
+    certUrl: "/certificates/web-development.pdf",
     issueDate: "2026",
   },
   {
@@ -274,9 +274,8 @@ export default function Education() {
               <div
                 key={cert.name}
                 onClick={() => cert.certUrl && setSelectedCert(cert.certUrl)}
-                className={`group relative bg-white dark:bg-zinc-800 rounded-2xl p-4 sm:p-5 border-2 border-zinc-200 dark:border-zinc-700 hover:border-orange-400 dark:hover:border-orange-400/80 shadow-md hover:shadow-xl transition-all duration-200 transform-gpu ${
-                  cert.certUrl ? "cursor-pointer hover:-translate-y-1" : "cursor-default"
-                }`}
+                className={`group relative bg-white dark:bg-zinc-800 rounded-2xl p-4 sm:p-5 border-2 border-zinc-200 dark:border-zinc-700 hover:border-orange-400 dark:hover:border-orange-400/80 shadow-md hover:shadow-xl transition-all duration-200 transform-gpu ${cert.certUrl ? "cursor-pointer hover:-translate-y-1" : "cursor-default"
+                  }`}
               >
                 <div className="relative z-10">
                   {/* Header with Icon */}

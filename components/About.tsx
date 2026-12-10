@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   User,
   GraduationCap,
@@ -133,7 +133,7 @@ export default function About() {
 
         {/* Bento Grid Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-          
+
           {/* 1. Main Bio & Story Card (8 Columns) */}
           <motion.div
             initial={{ opacity: 0, y: 25 }}
@@ -174,8 +174,8 @@ export default function About() {
                 </p>
                 <p>
                   Whether it&apos;s building real-time video conferencing platforms with{" "}
-                  <span className="font-medium text-orange-600 dark:text-orange-400">WebRTC &amp; WebSockets</span>, 
-                  engineering multi-tenant CRM systems with robust PostgreSQL databases, or training machine learning models, 
+                  <span className="font-medium text-orange-600 dark:text-orange-400">WebRTC &amp; WebSockets</span>,
+                  engineering multi-tenant CRM systems with robust PostgreSQL databases, or training machine learning models,
                   I focus on writing clean, modular, and reliable code.
                 </p>
               </div>
@@ -238,7 +238,7 @@ export default function About() {
 
               {/* Status Items List */}
               <div className="space-y-4">
-                
+
                 {/* Row 1: ROLE */}
                 <div className="flex items-center gap-3.5 p-2 rounded-2xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
                   <div className="p-2.5 rounded-xl bg-orange-500/10 dark:bg-orange-500/20 border border-orange-500/20 text-orange-600 dark:text-orange-400 shrink-0">
