@@ -46,19 +46,17 @@ export default function Blog() {
                 <button
                   key={tag}
                   onClick={() => setSelectedTag(tag)}
-                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer ${
-                    isActive
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm"
-                      : "bg-white/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/90 dark:border-zinc-800"
-                  }`}
+                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer ${isActive
+                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm"
+                    : "bg-white/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/90 dark:border-zinc-800"
+                    }`}
                 >
                   <span>{tag}</span>
                   <span
-                    className={`text-[11px] px-1.5 py-0.2 rounded-full font-semibold ${
-                      isActive
-                        ? "bg-zinc-800 text-zinc-200 dark:bg-zinc-200 dark:text-zinc-800"
-                        : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-                    }`}
+                    className={`text-[11px] px-1.5 py-0.2 rounded-full font-semibold ${isActive
+                      ? "bg-zinc-800 text-zinc-200 dark:bg-zinc-200 dark:text-zinc-800"
+                      : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                      }`}
                   >
                     {count}
                   </span>
@@ -115,11 +113,10 @@ export default function Blog() {
                         return (
                           <span
                             key={tag}
-                            className={`px-2.5 py-0.5 rounded-md font-medium text-[11px] border ${
-                              isAI
-                                ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200/70 dark:border-rose-900/50"
-                                : "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200/70 dark:border-purple-900/50"
-                            }`}
+                            className={`px-2.5 py-0.5 rounded-md font-medium text-[11px] border ${isAI
+                              ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200/70 dark:border-rose-900/50"
+                              : "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200/70 dark:border-purple-900/50"
+                              }`}
                           >
                             {tag}
                           </span>
