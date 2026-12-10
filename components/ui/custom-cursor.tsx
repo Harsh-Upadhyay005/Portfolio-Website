@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export type CometMode = "classic" | "dotted" | "fire";
 
@@ -16,9 +16,50 @@ interface Dot {
   life: number;
 }
 
+const cursorModeListeners = new Set<() => void>();
+
+function subscribeCursorMode(listener: () => void): () => void {
+  cursorModeListeners.add(listener);
+  return () => {
+    cursorModeListeners.delete(listener);
+  };
+}
+
+function getCursorModeSnapshot(): CometMode {
+  if (typeof window === "undefined") return "classic";
+  const saved = localStorage.getItem("comet_cursor_mode") as CometMode | null;
+  return saved && modeNames[saved] ? saved : "classic";
+}
+
+function getServerCursorModeSnapshot(): CometMode {
+  return "classic";
+}
+
+function subscribeCoarsePointer(listener: () => void): () => void {
+  const mq = window.matchMedia("(pointer: coarse)");
+  mq.addEventListener("change", listener);
+  return () => mq.removeEventListener("change", listener);
+}
+
+function getCoarsePointerSnapshot(): boolean {
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
+function getServerCoarsePointerSnapshot(): boolean {
+  return false;
+}
+
 export default function CustomCursor() {
-  const [mode, setMode] = useState<CometMode>("classic");
-  const [isMobile, setIsMobile] = useState(false);
+  const mode = useSyncExternalStore(
+    subscribeCursorMode,
+    getCursorModeSnapshot,
+    getServerCursorModeSnapshot,
+  );
+  const isMobile = useSyncExternalStore(
+    subscribeCoarsePointer,
+    getCoarsePointerSnapshot,
+    getServerCoarsePointerSnapshot,
+  );
   const [showControls, setShowControls] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -27,7 +68,7 @@ export default function CustomCursor() {
   const mousePos = useRef({ x: -100, y: -100 });
   const lastPos = useRef({ x: -100, y: -100 });
   const lastDotPos = useRef({ x: -100, y: -100 });
-  const modeRef = useRef<CometMode>("classic");
+  const modeRef = useRef<CometMode>(mode);
 
   const dotsRef = useRef<Dot[]>([]);
 
@@ -36,23 +77,13 @@ export default function CustomCursor() {
   }, [mode]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(pointer: coarse)").matches) {
-      setIsMobile(true);
-      return;
-    }
+    if (typeof window === "undefined" || isMobile) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
-    const savedMode = localStorage.getItem("comet_cursor_mode") as CometMode | null;
-    if (savedMode && modeNames[savedMode]) {
-      setMode(savedMode);
-      modeRef.current = savedMode;
-    }
 
     const resize = () => {
       canvas.width = window.innerWidth;
@@ -63,11 +94,15 @@ export default function CustomCursor() {
 
     const handleMouseMove = (e: MouseEvent) => {
       mousePos.current = { x: e.clientX, y: e.clientY };
+      if (!isRunning) {
+        isRunning = true;
+        animFrameId = requestAnimationFrame(draw);
+      }
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-    const TRAIL_LENGTH = 24;
+    const TRAIL_LENGTH = 10;
     const points = Array.from({ length: TRAIL_LENGTH }, () => ({
       x: window.innerWidth / 2,
       y: window.innerHeight / 2,
@@ -83,7 +118,8 @@ export default function CustomCursor() {
       }
     };
 
-    let animFrameId: number;
+    let animFrameId = 0;
+    let isRunning = true;
 
     const draw = () => {
       const { x: mouseX, y: mouseY } = mousePos.current;
@@ -93,9 +129,10 @@ export default function CustomCursor() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       if (head) {
-        head.style.left = `${mouseX}px`;
-        head.style.top = `${mouseY}px`;
+        head.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
       }
+
+      let active = Math.hypot(mouseX - lastPos.current.x, mouseY - lastPos.current.y) > 0.1;
 
       if (currentMode === "classic") {
         if (head) {
@@ -110,16 +147,20 @@ export default function CustomCursor() {
           const width = Math.max(0.5, 7 * (1 - t));
           const alpha = Math.max(0, 1 - t * 1.1);
           const hue = 190 + t * 70;
+          ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(p1.x, p1.y);
           ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `hsla(${hue},100%,60%,${alpha * 0.28})`;
+          ctx.lineWidth = width * 2.2;
+          ctx.stroke();
+
           ctx.strokeStyle = `hsla(${hue},100%,65%,${alpha})`;
           ctx.lineWidth = width;
-          ctx.lineCap = "round";
-          ctx.shadowBlur = 14;
-          ctx.shadowColor = `hsla(${hue},100%,60%,${alpha})`;
           ctx.stroke();
         }
+        const tail = points[points.length - 1];
+        if (Math.hypot(mouseX - tail.x, mouseY - tail.y) > 0.5) active = true;
       }
 
       if (currentMode === "dotted") {
@@ -142,12 +183,16 @@ export default function CustomCursor() {
         dotsRef.current.forEach((d) => {
           const size = Math.max(1, 6 * d.life);
           ctx.beginPath();
+          ctx.arc(d.x, d.y, size * 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(110,100%,55%,${d.life * 0.25})`;
+          ctx.fill();
+
+          ctx.beginPath();
           ctx.arc(d.x, d.y, size, 0, Math.PI * 2);
           ctx.fillStyle = `hsla(110,100%,55%,${d.life})`;
-          ctx.shadowBlur = 10;
-          ctx.shadowColor = `hsla(110,100%,55%,${d.life})`;
           ctx.fill();
         });
+        if (dotsRef.current.length > 0) active = true;
       }
 
       if (currentMode === "fire") {
@@ -163,20 +208,28 @@ export default function CustomCursor() {
           const width = Math.max(0.5, 9 * (1 - t));
           const alpha = Math.max(0, 1 - t * 1.1);
           const hue = 50 - t * 50;
+          ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(p1.x, p1.y);
           ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `hsla(${hue},100%,50%,${alpha * 0.28})`;
+          ctx.lineWidth = width * 2.2;
+          ctx.stroke();
+
           ctx.strokeStyle = `hsla(${hue},100%,55%,${alpha})`;
           ctx.lineWidth = width;
-          ctx.lineCap = "round";
-          ctx.shadowBlur = 16;
-          ctx.shadowColor = `hsla(${hue},100%,50%,${alpha})`;
           ctx.stroke();
         }
+        const tail = points[points.length - 1];
+        if (Math.hypot(mouseX - tail.x, mouseY - tail.y) > 0.5) active = true;
       }
 
       lastPos.current = { x: mouseX, y: mouseY };
-      animFrameId = requestAnimationFrame(draw);
+      if (active) {
+        animFrameId = requestAnimationFrame(draw);
+      } else {
+        isRunning = false;
+      }
     };
 
     draw();
@@ -186,17 +239,17 @@ export default function CustomCursor() {
       window.removeEventListener("mousemove", handleMouseMove);
       cancelAnimationFrame(animFrameId);
     };
-  }, []);
+  }, [isMobile]);
 
   if (isMobile) return null;
 
   const changeMode = (newMode: CometMode) => {
-    setMode(newMode);
     modeRef.current = newMode;
     dotsRef.current = [];
     if (typeof window !== "undefined") {
       localStorage.setItem("comet_cursor_mode", newMode);
     }
+    cursorModeListeners.forEach((listener) => listener());
   };
 
   return (
@@ -219,7 +272,7 @@ export default function CustomCursor() {
       {/* Glowing Head Dot */}
       <div
         ref={headRef}
-        className="fixed top-0 left-0 w-2.5 h-2.5 rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 shadow-lg"
+        className="fixed top-0 left-0 w-2.5 h-2.5 rounded-full pointer-events-none z-[9999] will-change-transform shadow-lg"
       />
 
       {/* Floating Mode Switcher Button & Menu */}
@@ -256,4 +309,4 @@ export default function CustomCursor() {
       </div>
     </>
   );
-}
+}

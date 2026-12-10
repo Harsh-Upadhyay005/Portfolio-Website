@@ -20,8 +20,8 @@ export const BoxesCore = ({ className, ...rest }: { className?: string }) => {
     "#c4b5fd",
   ], []);
   
-  const getRandomColor = () => {
-    return (colors[Math.floor(Math.random() * colors.length)]);
+  const getBoxColor = (row: number, col: number) => {
+    return colors[(row * 31 + col * 17) % colors.length];
   };
 
   return (
@@ -44,7 +44,7 @@ export const BoxesCore = ({ className, ...rest }: { className?: string }) => {
           {cols.map((_, j) => (
             <motion.div
               whileHover={{
-                backgroundColor: `${getRandomColor()}`,
+                backgroundColor: getBoxColor(i, j),
                 transition: { duration: 0 },
               }}
               key={`col` + j}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import Image from "next/image";
 import {
   motion,
   useMotionTemplate,
@@ -120,11 +121,13 @@ export function TiltCard({ children, image, images, className = "" }: TiltCardPr
       >
         {/* Single Image rendering fallback */}
         {image && !images && (
-          <img
+          <Image
             src={image}
             alt="Tilt Card Graphic"
-            className="absolute inset-0 h-full w-full rounded-xl object-cover opacity-80"
-            style={{ transform: "translateZ(-20px)" }} // Push image back a bit
+            fill
+            unoptimized
+            className="rounded-xl object-cover opacity-80"
+            style={{ transform: "translateZ(-20px)" }}
           />
         )}
 
