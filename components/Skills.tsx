@@ -78,9 +78,8 @@ function SkillCard({ skill }: { skill: Skill }) {
     <div className="flex flex-col items-center justify-center group/card cursor-pointer py-1">
       <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white dark:bg-zinc-800/95 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.35)] border border-zinc-200/80 dark:border-zinc-700/60 flex items-center justify-center transition-all duration-300 group-hover/card:scale-110 group-hover/card:shadow-md group-hover/card:border-orange-400 dark:group-hover/card:border-orange-500/80">
         <skill.icon
-          className={`w-6 h-6 sm:w-7 sm:h-7 transition-transform duration-300 group-hover/card:scale-110 ${
-            skill.darkColor ? "text-zinc-900 dark:text-white" : ""
-          }`}
+          className={`w-6 h-6 sm:w-7 sm:h-7 transition-transform duration-300 group-hover/card:scale-110 ${skill.darkColor ? "text-zinc-900 dark:text-white" : ""
+            }`}
           style={{
             color: skill.darkColor ? undefined : skill.color,
           }}
@@ -108,8 +107,8 @@ function MarqueeColumn({
         ? "animate-marquee-up-slow"
         : "animate-marquee-up-fast"
       : speed === "slow"
-      ? "animate-marquee-down-slow"
-      : "animate-marquee-down-fast";
+        ? "animate-marquee-down-slow"
+        : "animate-marquee-down-fast";
 
   // Duplicate items 4 times to ensure perfectly smooth continuous looping without gaps
   const items = [...skills, ...skills, ...skills, ...skills];
@@ -139,7 +138,7 @@ export default function Skills() {
 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
+
           {/* --- Left Side: Header & Context --- */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -193,8 +192,8 @@ export default function Skills() {
             className="lg:col-span-7 flex justify-center lg:justify-end w-full"
           >
             {/* Compact Enclosing Card with Rounded Corners & Shadow */}
-            <div className="relative w-full max-w-[460px] rounded-[2rem] sm:rounded-[2.5rem] bg-white/80 dark:bg-zinc-900/80 backdrop-blur-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-[0_15px_45px_-10px_rgba(0,0,0,0.07)] dark:shadow-[0_15px_45px_-10px_rgba(0,0,0,0.5)] p-4 sm:p-6 overflow-hidden group">
-              
+            <div className="relative w-full max-w-[460px] rounded-[2rem] sm:rounded-[2.5rem] bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-800/80 shadow-[0_15px_45px_-10px_rgba(0,0,0,0.07)] dark:shadow-[0_15px_45px_-10px_rgba(0,0,0,0.5)] p-4 sm:p-6 overflow-hidden group">
+
               {/* Subtle ambient internal glow */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-orange-500/10 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-700" />
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import {
   Sparkles,
@@ -59,23 +59,15 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
   const animFrameId = useRef<number | null>(null);
   const isHovered = useRef<boolean>(false);
 
-  const [reducedMotion, setReducedMotion] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-      setReducedMotion(mediaQuery.matches);
-      if (mediaQuery.matches) {
-        setAutoRotate(false);
-      }
-      const handleChange = (e: MediaQueryListEvent) => {
-        setReducedMotion(e.matches);
-        if (e.matches) setAutoRotate(false);
-      };
-      mediaQuery.addEventListener("change", handleChange);
-      return () => mediaQuery.removeEventListener("change", handleChange);
-    }
-  }, []);
+  const reducedMotion = useSyncExternalStore(
+    (onStoreChange) => {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      mq.addEventListener("change", onStoreChange);
+      return () => mq.removeEventListener("change", onStoreChange);
+    },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
 
   useEffect(() => {
     const handleResize = () => {
@@ -97,13 +89,14 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
   }, []);
 
   useEffect(() => {
+    if (layoutMode !== "flat") return;
     let lastTime = performance.now();
 
     const loop = (currentTime: number) => {
       const delta = (currentTime - lastTime) / 16.66;
       lastTime = currentTime;
 
-      if (!isDragging.current && layoutMode === "flat") {
+      if (!isDragging.current) {
         if (Math.abs(velocity.current.x) > 0.01 || Math.abs(velocity.current.y) > 0.01) {
           setRotY((prev) => prev + velocity.current.x * delta);
           setRotX((prev) => Math.max(-30, Math.min(30, prev - velocity.current.y * delta)));
@@ -178,11 +171,10 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
         <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-zinc-900/80 dark:bg-zinc-900/90 border border-zinc-800/80 backdrop-blur-md shadow-sm text-xs font-semibold w-full sm:w-auto">
           <button
             onClick={() => setLayoutMode("gallery")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
-              layoutMode === "gallery"
-                ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
-                : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
-            }`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${layoutMode === "gallery"
+              ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
+              : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
+              }`}
           >
             <Grid size={14} />
             <span>Gallery</span>
@@ -190,11 +182,10 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
 
           <button
             onClick={() => setLayoutMode("flat")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
-              layoutMode === "flat"
-                ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
-                : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
-            }`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${layoutMode === "flat"
+              ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
+              : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
+              }`}
           >
             <Circle size={14} />
             <span>3D Flat Arc</span>
@@ -205,11 +196,10 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
           <div className="flex items-center justify-center gap-1.5 flex-wrap sm:flex-nowrap w-full sm:w-auto">
             <button
               onClick={() => setAutoRotate(!autoRotate)}
-              className={`p-1.5 rounded-lg border transition-all text-xs flex items-center gap-1 font-medium ${
-                autoRotate
-                  ? "bg-orange-500/10 border-orange-500/30 text-orange-400 hover:bg-orange-500/20"
-                  : "bg-zinc-900/80 border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
-              }`}
+              className={`p-1.5 rounded-lg border transition-all text-xs flex items-center gap-1 font-medium ${autoRotate
+                ? "bg-orange-500/10 border-orange-500/30 text-orange-400 hover:bg-orange-500/20"
+                : "bg-zinc-900/80 border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
+                }`}
               title={autoRotate ? "Pause Spin" : "Play Spin"}
             >
               {autoRotate ? <Pause size={13} /> : <Play size={13} />}
@@ -226,11 +216,10 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
 
             <button
               onClick={() => setShowControls(!showControls)}
-              className={`p-1.5 rounded-lg border transition-all text-xs flex items-center gap-1 font-medium ${
-                showControls
-                  ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
-                  : "bg-zinc-900/80 border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
-              }`}
+              className={`p-1.5 rounded-lg border transition-all text-xs flex items-center gap-1 font-medium ${showControls
+                ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
+                : "bg-zinc-900/80 border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
+                }`}
               title="Adjust Settings"
             >
               <SlidersHorizontal size={13} />

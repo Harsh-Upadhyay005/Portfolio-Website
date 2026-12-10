@@ -30,7 +30,7 @@ export default function Hero() {
   // Advanced GSAP animations for the shapes & background environment
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // 1. Organic float animation for structural background shapes
+      // 1. Organic float animation for structural background shapes (GPU-composited)
       gsap.to(".gsap-shape", {
         y: "random(-40, 40)",
         x: "random(-40, 40)",
@@ -39,30 +39,33 @@ export default function Hero() {
         repeat: -1,
         yoyo: true,
         ease: "sine.inOut",
+        force3D: true,
         stagger: {
           each: 0.2,
           from: "random"
         }
       });
 
-      // 2. Parallax mouse effect for the shapes container layer
+      // 2. Parallax mouse effect using quickTo (no per-event tween allocations)
+      const quickX = shapesContainerRef.current
+        ? gsap.quickTo(shapesContainerRef.current, "x", { duration: 1.2, ease: "power2.out" })
+        : null;
+      const quickY = shapesContainerRef.current
+        ? gsap.quickTo(shapesContainerRef.current, "y", { duration: 1.2, ease: "power2.out" })
+        : null;
+
       const handleMouseMove = (e: MouseEvent) => {
-        if (!shapesContainerRef.current) return;
+        if (!quickX || !quickY) return;
         const x = (e.clientX / window.innerWidth - 0.5) * 60;
         const y = (e.clientY / window.innerHeight - 0.5) * 60;
-        
-        gsap.to(shapesContainerRef.current, {
-          x: x,
-          y: y,
-          duration: 1.5,
-          ease: "power2.out"
-        });
+        quickX(x);
+        quickY(y);
       };
 
       // 3. Staggered reveal for headline words
       if (headlineRef.current) {
         const words = headlineRef.current.querySelectorAll(".word");
-        gsap.fromTo(words, 
+        gsap.fromTo(words,
           { y: 50, opacity: 0, rotateX: -45 },
           { y: 0, opacity: 1, rotateX: 0, duration: 0.8, stagger: 0.1, ease: "back.out(1.7)", delay: 0.5 }
         );
@@ -76,20 +79,20 @@ export default function Hero() {
   }, []);
 
   return (
-    <section 
-      ref={containerRef} 
+    <section
+      ref={containerRef}
       className="relative min-h-[100dvh] w-full overflow-hidden bg-[#fafafa] dark:bg-[#0c0c0c] flex flex-col items-center justify-center transition-colors font-sans selection:bg-orange-500/30"
     >
       {/* --- GSAP Animated Abstract Background Elements --- */}
-      <div 
-        ref={shapesContainerRef} 
-        className="absolute inset-0 z-0 pointer-events-none opacity-80 dark:opacity-50"
+      <div
+        ref={shapesContainerRef}
+        className="absolute inset-0 z-0 pointer-events-none opacity-80 dark:opacity-50 will-change-transform transform-gpu"
       >
         {/* Soft Ambient Glows */}
         <div className="gsap-shape absolute top-1/4 left-[10%] w-[22vh] h-[22vh] sm:w-[30vh] sm:h-[30vh] bg-orange-500/10 rounded-full blur-[100px]" />
         <div className="gsap-shape absolute bottom-1/4 right-[6%] w-[28vh] h-[28vh] sm:w-[40vh] sm:h-[40vh] bg-zinc-400/20 dark:bg-zinc-600/20 rounded-full blur-[100px]" />
         <div className="gsap-shape absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[36vh] h-[36vh] sm:w-[50vh] sm:h-[50vh] bg-orange-600/5 rounded-full blur-[120px]" />
-        
+
         {/* Floating Geometric Wireframes */}
         <div className="gsap-shape absolute top-[20%] right-[25%] hidden sm:block w-24 h-24 border border-zinc-300 dark:border-zinc-700 rounded-2xl rotate-12 backdrop-blur-sm" />
         <div className="gsap-shape absolute bottom-[25%] left-[20%] hidden sm:block w-32 h-32 border border-orange-500/30 rounded-full backdrop-blur-sm" />
@@ -101,11 +104,11 @@ export default function Hero() {
       <div className="absolute inset-0 z-0 opacity-10 pointer-events-none mix-blend-overlay bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
 
       {/* --- Main Content Container (Framer Motion) --- */}
-      <motion.div 
+      <motion.div
         style={{ y: yOffset, opacity }}
         className="relative z-10 w-full max-w-5xl px-4 sm:px-6 lg:px-8 mx-auto flex flex-col items-center text-center mt-12 sm:mt-0"
       >
-        
+
         {/* Creative Badge */}
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
@@ -113,7 +116,7 @@ export default function Hero() {
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="group relative inline-flex items-center gap-2 px-4 py-2 mb-8 sm:mb-10 rounded-full bg-black/5 dark:bg-zinc-900/30 border border-black/10 dark:border-white/10 backdrop-blur-xl shadow-sm dark:shadow-[0_8px_32px_rgba(0,0,0,0.1)] hover:bg-black/10 dark:hover:bg-zinc-800/40 transition-colors max-w-full"
         >
-          
+
         </motion.div>
 
         {/* Dynamic Interactive Avatar */}
@@ -127,7 +130,7 @@ export default function Hero() {
         >
           {/* Animated Glow Ring */}
           <div className="absolute -inset-2 bg-gradient-to-tr from-zinc-300 via-orange-400 to-zinc-500 dark:from-zinc-600 dark:via-orange-600 dark:to-zinc-800 rounded-full opacity-60 blur-lg animate-pulse" />
-          
+
           <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full border-[4px] border-white dark:border-zinc-950 bg-zinc-100 dark:bg-zinc-900 overflow-hidden shadow-2xl">
             <Image
               src="/frontface.png"
@@ -138,25 +141,25 @@ export default function Hero() {
               priority
             />
           </div>
-          
+
           {/* Floating Element beside avatar */}
-          <motion.div 
+          <motion.div
             animate={{ y: [-5, 5, -5], rotate: [-5, 5, -5] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
             className="absolute -bottom-2 -right-4 bg-white/80 dark:bg-zinc-900/30 backdrop-blur-xl p-2 rounded-xl shadow-lg border border-black/10 dark:border-white/10 text-orange-500"
           >
-            
+
           </motion.div>
         </motion.div>
 
         {/* GSAP Staggered Headline */}
-        <h1 
+        <h1
           ref={headlineRef}
           className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold mb-4 sm:mb-6 tracking-tight leading-[0.95] text-zinc-900 dark:text-zinc-100 antialiased"
           style={{ perspective: "1000px" }}
         >
-          <span className="word inline-block mr-2 sm:mr-4">Hey,</span> 
-          <span className="word inline-block mr-2 sm:mr-4">I&apos;m</span> 
+          <span className="word inline-block mr-2 sm:mr-4">Hey,</span>
+          <span className="word inline-block mr-2 sm:mr-4">I&apos;m</span>
           <span className="word inline-block text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-orange-400 to-zinc-500 dark:from-orange-500 dark:via-orange-600 dark:to-zinc-500">Harsh</span>
         </h1>
 
@@ -239,7 +242,7 @@ export default function Hero() {
         <span className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-bold group-hover:text-orange-500 transition-colors relative top-2">
           Scroll
         </span>
-        <motion.div 
+        <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
           className="w-[2px] h-8 bg-gradient-to-b from-zinc-400 dark:from-zinc-600 to-transparent group-hover:from-orange-500 rounded-full"

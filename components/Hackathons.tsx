@@ -12,46 +12,46 @@ const hackathons = [
     date: "March 2026",
     description:
       "Production-grade, multi-tenant political CRM for government offices. Every citizen complaint — received, tracked, assigned, escalated, resolved. Zero information loss. Full accountability.",
-    
+
     images: [
-         "/hackathons/Bharat1.jpeg",
-         "/hackathons/Bharat2.jpeg",
-         "/hackathons/Bharat3.jpeg",
-         "/hackathons/Bharat4.jpeg"
+      "/hackathons/Bharat1.jpeg",
+      "/hackathons/Bharat2.jpeg",
+      "/hackathons/Bharat3.jpeg",
+      "/hackathons/Bharat4.jpeg"
     ],
     role: "Team Work",
     tech: ["Next.js", "TypeScript", "Tailwind", "Express", "PostgreSQL"],
   },
-//   {
-//     id: 2,
-//     title: "PW Rift Hackathon",
-//     date: "January 2026",
-//     description:
-//       "Developed a decentralized identity verification system using smart contracts on the Ethereum blockchain.",
-//     images: [
-//       "../public/hackathons/PWRift1.jpeg",
-//     ],
-//     role: "Smart Contract Developer",
-//     tech: ["Solidity", "React", "Ethers.js"],
-//   },
-//   {
-//     id: 3,
-//     title: "University Annual Hackathon",
-//     date: "March 2023",
-//     description:
-//       "Created a real-time collaborative code editor with video chat integrations for remote student teams.",
-//     images: [
-//       "../public/hackathons/University1.jpeg",
-//       "../public/hackathons/University2.jpeg",
-//     ],
-//     role: "Frontend Engineer",
-//     tech: ["React", "WebRTC", "Socket.io", "Node.js"],
-//   },
+  //   {
+  //     id: 2,
+  //     title: "PW Rift Hackathon",
+  //     date: "January 2026",
+  //     description:
+  //       "Developed a decentralized identity verification system using smart contracts on the Ethereum blockchain.",
+  //     images: [
+  //       "../public/hackathons/PWRift1.jpeg",
+  //     ],
+  //     role: "Smart Contract Developer",
+  //     tech: ["Solidity", "React", "Ethers.js"],
+  //   },
+  //   {
+  //     id: 3,
+  //     title: "University Annual Hackathon",
+  //     date: "March 2023",
+  //     description:
+  //       "Created a real-time collaborative code editor with video chat integrations for remote student teams.",
+  //     images: [
+  //       "../public/hackathons/University1.jpeg",
+  //       "../public/hackathons/University2.jpeg",
+  //     ],
+  //     role: "Frontend Engineer",
+  //     tech: ["React", "WebRTC", "Socket.io", "Node.js"],
+  //   },
 ];
 
 export default function Hackathons() {
   const containerRef = useRef<HTMLDivElement>(null);
-  
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start center", "end center"],
@@ -86,15 +86,15 @@ export default function Hackathons() {
         <div ref={containerRef} className="relative space-y-16 lg:space-y-24">
           {/* Vertical Line Base (Background) */}
           <div className="hidden lg:block absolute left-[50%] transform -translate-x-[50%] w-[2px] h-full bg-gray-200 dark:bg-zinc-800" />
-          
+
           {/* Animated Vertical Line Overlay */}
-          <motion.div 
+          <motion.div
             className="hidden lg:block absolute left-[50%] transform -translate-x-[50%] w-[2px] bg-gradient-to-b from-orange-400 to-orange-600 z-0 origin-top shadow-[0_0_15px_rgba(249,115,22,0.6)]"
-            style={{ 
+            style={{
               scaleY: smoothProgress,
               height: '100%',
               top: 0
-            }} 
+            }}
           />
 
           {hackathons.map((hackathon, index) => {
@@ -103,9 +103,8 @@ export default function Hackathons() {
             return (
               <div
                 key={hackathon.id}
-                className={`relative flex flex-col lg:flex-row items-center justify-center gap-6 sm:gap-8 lg:gap-16 ${
-                  isEven ? "lg:flex-row" : "lg:flex-row-reverse"
-                }`}
+                className={`relative flex flex-col lg:flex-row items-center justify-center gap-6 sm:gap-8 lg:gap-16 ${isEven ? "lg:flex-row" : "lg:flex-row-reverse"
+                  }`}
               >
                 {/* Timeline Dot */}
                 <motion.div
@@ -122,9 +121,8 @@ export default function Hackathons() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: 0.2 }}
-                  className={`w-full lg:w-1/2 flex flex-col ${
-                    isEven ? "lg:items-end lg:text-right" : "lg:items-start lg:text-left"
-                  } text-center lg:text-left`}
+                  className={`w-full lg:w-1/2 flex flex-col ${isEven ? "lg:items-end lg:text-right" : "lg:items-start lg:text-left"
+                    } text-center lg:text-left`}
                 >
                   <span className="text-sm font-semibold tracking-wide text-orange-500 uppercase mb-1">
                     {hackathon.date}
@@ -138,7 +136,7 @@ export default function Hackathons() {
                   <p className="text-gray-600 dark:text-gray-400 mb-6">
                     {hackathon.description}
                   </p>
-                  
+
                   {/* Tech Stack Pills */}
                   <div className={`flex flex-wrap gap-2 justify-center ${isEven ? "lg:justify-end" : "lg:justify-start"}`}>
                     {hackathon.tech.map((tech, i) => (

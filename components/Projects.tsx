@@ -54,7 +54,7 @@ export default function Projects() {
         {/* Section Header */}
         <div className="flex flex-col items-center text-center gap-3 mb-6">
           <div className="max-w-xl relative z-10">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -63,7 +63,7 @@ export default function Projects() {
               <Code2 size={18} />
               <span className="tracking-wider uppercase text-xs font-bold">Selected Work</span>
             </motion.div>
-            
+
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
