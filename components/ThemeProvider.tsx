@@ -13,6 +13,7 @@ import {
 import { usePathname } from "next/navigation";
 import { MotionConfig } from "motion/react";
 import { InkTransition } from "@/lib/ink-bleed/inkTransition";
+import { playThemeSound } from "@/lib/themeSound";
 import type { Point, Theme } from "@/lib/ink-bleed/types";
 
 type ToggleTrigger = ReactMouseEvent<HTMLElement> | Point | undefined;
@@ -67,6 +68,7 @@ function applyDomTheme(nextTheme: Theme, isUserToggle: boolean): void {
   localStorage.setItem("theme", nextTheme);
   if (isUserToggle) {
     toggleCount += 1;
+    playThemeSound(nextTheme);
   }
   listeners.forEach((listener) => listener());
 }

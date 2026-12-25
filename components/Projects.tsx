@@ -1,95 +1,223 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Code2 } from "lucide-react";
-import Gallery3DRing from "./Gallery3DRing";
+import { useState } from "react";
+import Link from "next/link";
+import { CloudSun, Gamepad2, Layers, PenLine, Video } from "lucide-react";
 
-// Portfolio Projects Data
-const projects = [
+interface ProjectItem {
+  id: string;
+  name: string;
+  intro: string;
+  color: string;
+  liveUrl: string;
+  githubUrl: string;
+  isInternal?: boolean;
+  Icon: React.ElementType;
+  views: string[][];
+}
+
+export const PROJECTS: ProjectItem[] = [
   {
-    title: "Real-Time chat & Video-Conferencing Platform",
-    description: "A comprehensive real-time Communication through chat & video streaming platform. Engineered with WebRTC for low-latency peer-to-peer connections and Socket.io for instantaneous messaging.",
-    tags: ["React", "WebRTC", "Socket.io", "Node.js"],
-    github: "https://github.com/Harsh-Upadhyay005/WebMeet",
-    live: "https://web-meet-liart.vercel.app/",
-    image: "/projects/video-conferencing.png",
-    featured: true,
+    id: "app0",
+    name: "BharatSetu",
+    intro: "Multi-tenant political CRM for government offices with zero information loss.",
+    color: "#6551BB",
+    liveUrl: "https://p-crm-platform.vercel.app/",
+    githubUrl: "https://github.com/Harsh-Upadhyay005/P-CRM-Platform",
+    Icon: Layers,
+    views: [
+      [
+        "Citizen grievance queue",
+        "#1042  •  Ward 14 water supply logged",
+        "Assigned  •  Field officer notified",
+        "Resolved  •  Full audit trail saved",
+      ],
+      [
+        "Multi-tenant architecture",
+        "Next.js & TypeScript  •  Role-based portal",
+        "Express REST API  •  Tenant isolation",
+        "PostgreSQL  •  Tracked escalations",
+      ],
+    ],
   },
   {
-    title: "BharatSetu: Political CRM for Government Offices",
-    description: "Production-grade, multi-tenant political CRM for government offices. Every citizen complaint — received, tracked, assigned, escalated, resolved. Zero information loss. Full accountability.",
-    tags: ["Next.js", "Express", "PostgreSQL", "TypeScript", "Node.js"],
-    github: "https://github.com/Harsh-Upadhyay005/P-CRM-Platform",
-    live: "https://p-crm-platform.vercel.app/",
-    image: "/projects/BharatSetu.png",
-    featured: true,
+    id: "app1",
+    name: "WebMeet",
+    intro: "Real-time peer-to-peer video conferencing and instant room chat.",
+    color: "#FC792B",
+    liveUrl: "https://web-meet-liart.vercel.app/",
+    githubUrl: "https://github.com/Harsh-Upadhyay005/WebMeet",
+    Icon: Video,
+    views: [
+      [
+        "Live room session",
+        "WebRTC P2P  •  HD audio & video stream",
+        "Socket.io  •  Instant room messaging",
+        "Invite link  •  Zero-setup join",
+      ],
+      [
+        "Real-time pipeline",
+        "React client  •  Media stream controls",
+        "Signaling server  •  Node.js + Socket.io",
+        "Low latency  •  Direct peer connections",
+      ],
+    ],
   },
   {
-    title: "Insightful Weather Dashboard",
-    description: "An intuitive meteorological dashboard delivering real-time weather tracking, active AQI status, and interactive 3-day forecasting. Designed with a minimal, data-centric interface.",
-    tags: ["React", "CSS3", "OpenWeather API", "Chart.js"],
-    github: "https://github.com/Harsh-Upadhyay005/Weather-App",
-    live: "https://harsh-upadhyay005.github.io/Weather-App/",
-    image: "https://images.unsplash.com/photo-1592210454359-9043f067919b?q=80&w=2000&auto=format&fit=crop",
-    featured: false,
+    id: "app2",
+    name: "Weather Dashboard",
+    intro: "Meteorological dashboard delivering live weather, AQI status and 3-day forecasts.",
+    color: "#189EDB",
+    liveUrl: "https://harsh-upadhyay005.github.io/Weather-App/",
+    githubUrl: "https://github.com/Harsh-Upadhyay005/Weather-App",
+    Icon: CloudSun,
+    views: [
+      [
+        "Live telemetry",
+        "28°C  •  Clear sky & humidity stats",
+        "AQI 42  •  Good air quality index",
+        "3-Day Outlook  •  Hourly trends",
+      ],
+      [
+        "Frontend stack",
+        "React UI  •  Data-centric layout",
+        "OpenWeather API  •  Live weather feed",
+        "Chart.js  •  Interactive forecasts",
+      ],
+    ],
   },
   {
-    title: "Simon Says Memory Matrix",
-    description: "A highly interactive, progressive memory game emphasizing pattern recognition. Built with vanilla DOM manipulation and rich audiovisual feedback loops.",
-    tags: ["JavaScript", "HTML5", "CSS3", "Logic"],
-    github: "https://github.com/Harsh-Upadhyay005/SimonSays_",
-    live: "https://harsh-upadhyay005.github.io/SimonSays_/",
-    image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2000&auto=format&fit=crop",
-    featured: false,
+    id: "app3",
+    name: "Simon Says Matrix",
+    intro: "Progressive pattern-recognition memory game with audiovisual feedback.",
+    color: "#194CDD",
+    liveUrl: "https://harsh-upadhyay005.github.io/SimonSays_/",
+    githubUrl: "https://github.com/Harsh-Upadhyay005/SimonSays_",
+    Icon: Gamepad2,
+    views: [
+      [
+        "Active round",
+        "Level 08  •  Sequence locked",
+        "Audiovisual cues  •  Responsive pads",
+        "High score  •  Strict step validation",
+      ],
+      [
+        "Core implementation",
+        "JavaScript  •  Clean state machine",
+        "HTML5 & CSS3  •  Zero dependencies",
+        "Instant load  •  Responsive controls",
+      ],
+    ],
+  },
+  {
+    id: "app4",
+    name: "Writing & Portfolio",
+    intro: "Personal technical blog and interactive cream-and-grey web portfolio.",
+    color: "#E5AD18",
+    liveUrl: "/blog",
+    githubUrl: "https://github.com/Harsh-Upadhyay005",
+    isInternal: true,
+    Icon: PenLine,
+    views: [
+      [
+        "Published articles",
+        "The Octopus Mind  •  Building with purpose",
+        "Rewiring the Brain  •  Systems thinking",
+        "Clean reader  •  Tag filters & modal",
+      ],
+      [
+        "Built with",
+        "Next.js 16 + React 19  •  App Router",
+        "WebGL2 Shader  •  Ink-bleed theme toggle",
+        "Bicolor theme  •  Cream & Grey palette",
+      ],
+    ],
   },
 ];
 
-export default function Projects() {
+function ProjectCard({ project }: { project: ProjectItem }) {
+  const [page, setPage] = useState(0);
+  const currentView = project.views[page];
+
   return (
-    <section id="projects" className="py-16 sm:py-24 bg-zinc-50 dark:bg-zinc-950 transition-colors relative overflow-hidden">
-      {/* Background Accents purely for depth */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-orange-500/5 rounded-full blur-[120px] pointer-events-none" />
+    <article
+      id={project.id}
+      className="portfolio-card"
+      style={{ "--project-color": project.color } as React.CSSProperties}
+    >
+      <div className="card-row">
+        <span
+          className="squircle-icon"
+          style={{ "--tile-bg": project.color } as React.CSSProperties}
+        >
+          <project.Icon className="w-[56%] h-[56%]" strokeWidth={2.2} />
+        </span>
 
-      <div className="max-w-[1150px] mx-auto px-4 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col items-center text-center gap-3 mb-6">
-          <div className="max-w-xl relative z-10">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="flex items-center justify-center gap-2 text-orange-500 font-medium mb-2"
-            >
-              <Code2 size={18} />
-              <span className="tracking-wider uppercase text-xs font-bold">Selected Work</span>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-            >
-              <h2 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white mb-2 tracking-tight">
-                Featured <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">Projects</span>
-              </h2>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                A collection of full-stack applications and interactive user interfaces.
-              </p>
-            </motion.div>
-          </div>
+        <div className="card-row-meta">
+          <h3>{project.name}</h3>
+          <p>{project.intro}</p>
         </div>
 
-        {/* Gallery 3D Showcase */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
+        <button
+          type="button"
+          onClick={() => setPage((p) => (p + 1) % project.views.length)}
+          aria-label={`Next preview of ${project.name}`}
+          className="card-row-btn"
         >
-          <Gallery3DRing items={projects} />
-        </motion.div>
+          Next preview →
+        </button>
+
+        {project.isInternal ? (
+          <Link href={project.liveUrl} className="card-row-btn">
+            Visit ↗
+          </Link>
+        ) : (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="card-row-btn"
+          >
+            Visit ↗
+          </a>
+        )}
+
+        <a
+          href={project.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="card-row-btn"
+        >
+          GitHub ↗
+        </a>
       </div>
-    </section>
+
+      <div className="stage">
+        <div className="stage-window" aria-live="polite">
+          <small>
+            {project.name} &nbsp;/&nbsp; {page + 1} of {project.views.length}
+          </small>
+          <b>{currentView[0]}</b>
+          {currentView.slice(1).map((row) => (
+            <span key={row}>{row}</span>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function Projects() {
+  return (
+    <>
+      <h2 id="work" className="mt-[44px] mb-[52px] text-[clamp(32px,6vw,42px)] font-extrabold">
+        Things I&apos;ve built
+      </h2>
+      <div id="cards">
+        {PROJECTS.map((project) => (
+          <ProjectCard key={project.id} project={project} />
+        ))}
+      </div>
+    </>
   );
 }

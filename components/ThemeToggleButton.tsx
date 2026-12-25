@@ -72,7 +72,7 @@ export default function ThemeToggleButton({ className = "" }: ThemeToggleButtonP
       <svg
         ref={svgRef}
         className={`w-4 h-4 overflow-visible transition-colors ${
-          theme === "dark" ? "text-yellow-400" : "text-zinc-900"
+          theme === "dark" ? "text-[#F4EFE6]" : "text-[#4B4E54]"
         }`}
         viewBox="0 0 24 24"
         width="16"

@@ -278,7 +278,7 @@ export default function CustomCursor() {
       {/* Floating Mode Switcher Button & Menu */}
       <div className="fixed bottom-5 right-5 z-[10000] flex flex-col items-end gap-2 pointer-events-auto select-none">
         {showControls && (
-          <div className="flex flex-wrap items-center gap-1.5 p-2 bg-black/80 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="flex flex-wrap items-center gap-1.5 p-2 bg-[#FBF8F1]/90 dark:bg-[#35373B]/90 backdrop-blur-md border border-[#DED5C5] dark:border-[#494B52] rounded-2xl shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
             {(Object.keys(modeNames) as CometMode[]).map((m) => (
               <button
                 key={m}
@@ -286,8 +286,8 @@ export default function CustomCursor() {
                 onClick={() => changeMode(m)}
                 className={`px-3 py-1 text-xs font-medium rounded-full transition-all duration-200 ${
                   mode === m
-                    ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md scale-105 font-bold"
-                    : "text-slate-300 hover:text-white hover:bg-white/10"
+                    ? "bg-[#4B4E54] text-[#F7F2E9] dark:bg-[#F4EFE6] dark:text-[#2C2D30] shadow-md scale-105 font-bold"
+                    : "text-[#63676E] hover:text-[#43464B] hover:bg-[#EFE8DA] dark:text-[#D3CBBF] dark:hover:text-[#F4EFE6] dark:hover:bg-[#3E4045]"
                 }`}
               >
                 {modeNames[m]}
@@ -299,12 +299,12 @@ export default function CustomCursor() {
         <button
           type="button"
           onClick={() => setShowControls((prev) => !prev)}
-          className="flex items-center gap-2 px-3.5 py-2 bg-black/70 hover:bg-black/90 backdrop-blur-md border border-white/15 text-xs text-white rounded-full shadow-xl transition-all hover:scale-105"
+          className="flex items-center gap-2 px-3.5 py-2 bg-[#FBF8F1]/85 hover:bg-[#EFE8DA] dark:bg-[#35373B]/85 dark:hover:bg-[#3E4045] backdrop-blur-md border border-[#DED5C5] dark:border-[#494B52] text-xs text-[#43464B] dark:text-[#F4EFE6] rounded-full shadow-xl transition-all hover:scale-105"
           title="Change Cursor Trail"
         >
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-          <span>Trail: <strong className="text-cyan-400 font-semibold">{modeNames[mode]}</strong></span>
-          <span className="text-[10px] text-white/50">{showControls ? "▲" : "▼"}</span>
+          <span className="w-2 h-2 rounded-full bg-[#43464B] dark:bg-[#F4EFE6] animate-pulse" />
+          <span>Trail: <strong className="text-[#43464B] dark:text-[#F4EFE6] font-semibold">{modeNames[mode]}</strong></span>
+          <span className="text-[10px] text-[#6D7178] dark:text-[#CFC6B8]">{showControls ? "▲" : "▼"}</span>
         </button>
       </div>
     </>
