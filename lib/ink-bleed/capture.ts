@@ -19,8 +19,8 @@ export interface Snapshot {
 }
 
 const BACKGROUND: Record<Theme, string> = {
-  light: "#f9fafb",
-  dark: "#18181b",
+  light: "#F5F0E6",
+  dark: "#2C2D30",
 };
 
 const isCoarsePointer = (): boolean => window.matchMedia("(pointer: coarse)").matches;
