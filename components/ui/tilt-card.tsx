@@ -172,7 +172,7 @@ export function TiltCard({ children, image, images, className = "" }: TiltCardPr
                     <div 
                       key={idx} 
                       className={`h-1.5 rounded-full transition-all duration-300 ${
-                        idx === currentImageIndex ? "w-4 bg-orange-500" : "w-1.5 bg-white/50"
+                        idx === currentImageIndex ? "w-4 bg-[#F4EFE6]" : "w-1.5 bg-[#F4EFE6]/45"
                       }`}
                     />
                   ))}

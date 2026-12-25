@@ -38,6 +38,6 @@ export const inkParams: InkParams = {
 
 /** Pigment colour pooled at the frontier, keyed by the theme being revealed. */
 export const RIM_COLOR: Record<Theme, [number, number, number]> = {
-  dark: [0.02, 0.02, 0.03], // ink: rich dark pigment at frontier
-  light: [0.98, 0.98, 0.99], // bleach: crisp light edge against dark
+  dark: [0.14, 0.145, 0.155], // charcoal grey pigment pooling at frontier
+  light: [0.97, 0.95, 0.9], // warm cream pigment pooling at frontier
 };
