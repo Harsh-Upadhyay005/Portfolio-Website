@@ -1,0 +1,170 @@
+.music-page {
+  --copper: #e29058;
+  --quiet: #b7a89c;
+  --rule: #ffdab529;
+  min-height: 100svh;
+  padding: 26px max(4vw, (100% - 1200px) / 2) 110px;
+  color: #f7eee5;
+  text-align: left;
+  font: 17px/1.45 Georgia, serif;
+  background:
+    radial-gradient(ellipse at 50% 105%, #64361e55, transparent 60%),
+    radial-gradient(ellipse at 5% 20%, #4a372a40, transparent 45%), #100e0d;
+}
+.music-page nav, .music-page nav a, .music-page header, .score-info small, .score-controls {
+  display: flex; align-items: center; gap: 12px;
+}
+.music-page nav { justify-content: space-between; margin-bottom: clamp(28px, 7vh, 90px) }
+.music-page nav a { color: var(--quiet); font: 700 15px var(--font-nunito) }
+.music-page nav button { cursor: pointer; background: #ffffff21; border-radius: 50%; padding: 12px }
+.music-page nav button svg { color: #f6d2ae }
+.music-page section {
+  padding: clamp(18px, 2.5vw, 30px);
+  border: 1px solid #bd825a66;
+  border-radius: 21px;
+  background:
+    radial-gradient(ellipse at 29% 30%, #eab06e29, transparent 46%),
+    linear-gradient(140deg, #302116, #171414 60%, #251a14);
+  box-shadow: inset 0 1px #ffe5cd19, 0 26px 64px #0005;
+}
+.music-page header { align-items: baseline; flex-wrap: wrap; gap: 16px }
+.music-page h1, .music-page h2 { font: 400 30px/1.12 Georgia,serif; letter-spacing: -.035em }
+.music-page header span, .score-info small, .rotation-list button > span:first-child,
+.rotation-list button > span:last-child, .score-controls .scout-transport span {
+  font: 12px var(--font-geist-mono),monospace;
+  color: var(--quiet);
+}
+.music-page header span, .score-info small { text-transform: uppercase; letter-spacing: .15em }
+.now-playing {
+  anchor-name: --music-stage;
+  display: grid;
+  grid-template-columns: 22% minmax(0, 1fr) 20%;
+  gap: 3.5%;
+  align-items: center;
+  padding: 22px 0;
+}
+.record-art {
+  container-type: inline-size;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 22px #07050450, 0 0 0 1px #ffefda33;
+}
+.record-art img { width: 100%; height: 100%; object-fit: cover }
+.score-cover {
+  height: 100%; display: flex; align-items: center; flex-direction: column; justify-content: space-between;
+  padding: 9% 4%; isolation: isolate; position: relative; text-align: center;
+  color: #fff5df; text-shadow: 0 2px 7px #000;
+  background: radial-gradient(circle at 65% 40%, #ffedb8, #da6223 14%, #451a10 52%, #100b0d);
+}
+.score-cover span { font-size: 4.8cqw; font-style: italic }
+.score-cover b { font-size: 8.3cqw; letter-spacing: .08em; text-transform: uppercase }
+.record-art[data-album="Gladiator"] .score-cover {
+  background: radial-gradient(circle at 68% 37%, #fffbe0 0 6%, #ffdb80 7%, transparent 26%),
+    linear-gradient(#371813, #dc7536 30%, #ffd574 50%, #874225 55%, #130d11);
+}
+.record-art[data-album="Gladiator"] .score-cover::before {
+  content: ""; position: absolute; z-index: -1; inset: 42% -4% -4%;
+  background: linear-gradient(#31181066, #180c09 80%), repeating-linear-gradient(110deg,#341c0c 0 3px, #d39348 4px 6px);
+  clip-path: polygon(0 0, 35% 14%, 50% 19%, 72% 13%, 100% 16%, 100% 100%, 0 100%);
+}
+.record-art[data-album="Gladiator"] .score-cover::after {
+  content: ""; position: absolute; top: 34%; left: 22%; width: 26%; height: 26%;
+  background: linear-gradient(90deg,#291611 50%,transparent 50%) 0 0/18% 100%,linear-gradient(#291611 12%,transparent 12%);
+  transform: skewY(10deg);
+}
+.record-art[data-album="Interstellar"] .score-cover {
+  background: radial-gradient(#ffffff99 .5px,transparent 1px) 0 0/9px 11px,
+    radial-gradient(ellipse at 50% 68%,#799bb5,#142336 44%,#090915 85%);
+}
+.record-art[data-album="Interstellar"] .score-cover::before,
+.record-art[data-album="Interstellar"] .score-cover::after {
+  content: ""; position: absolute; top: 29%; left: 30%; width: 40%; height: 40%;
+  border-radius: 50%; background: #080813; border: 1px solid #fff2da;
+  box-shadow: 0 0 5px white, 0 0 15px #f1b573;
+}
+.record-art[data-album="Oppenheimer"] .score-cover::before {
+  content: ""; position: absolute; inset: 14%; z-index: -1; border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 8%, #ffefba88 8.5%, transparent 9%),
+    radial-gradient(circle, #fffdde 0 4%, #ffc343 8%, #fe541593 29%, transparent 68%);
+  box-shadow: 0 0 24px #ff621d;
+}
+.record-art[data-album="Oppenheimer"] .score-cover b { font-size: 7.6cqw }
+.record-art[data-album="Interstellar"] .score-cover::after {
+  top: 45%; left: 5%; width: 90%; height: 5%; transform: rotate(-16deg); background: #ffecd0;
+}
+.score-info small { gap: 2px; font-size: 11px }
+.score-info i { background: var(--copper); width: 3px; height: 6px }
+.score-info i:last-child { margin-right: 8px }
+.score-info i:nth-child(2) { height: 11px; animation-delay: -.2s }
+.music-page h2 { margin: 12px 0 7px; overflow-wrap: anywhere; font-size: clamp(28px,3.1vw,39px) }
+.score-info p { color: #c9baad; font-size: 18px; overflow-wrap: anywhere }
+.score-info em, .rotation-list em { color: #f7eee5 }
+.score-info p span { display: block; font: 13px var(--font-nunito); margin-top: 5px }
+.score-controls { margin-top: 20px }
+.score-controls .scout-transport { display: contents }
+.score-controls button { cursor: pointer; color: var(--quiet); padding: 4px; display: grid; place-items: center }
+.score-controls button:nth-child(3) {
+  background: var(--copper); color: #211107; border-radius: 50%;
+  width: 45px; height: 45px; flex: none; box-shadow: 0 5px 17px #d5793f45;
+}
+.score-controls button svg { fill: currentColor }
+.score-controls button:hover { transform: scale(1.09) }
+.score-controls input {
+  appearance: none; min-width: 45px; flex: 1; height: 24px; order: 1; cursor: pointer;
+  background: linear-gradient(to right,var(--copper) var(--progress),#ffffff29 var(--progress)) center/100% 2px no-repeat;
+}
+.score-controls input::-webkit-slider-thumb { appearance: none; width: 5px; height: 7px; background: var(--copper); box-shadow: 0 0 9px #ffac6b }
+.score-controls span { order: 2 }
+.score-controls span:first-child::after { content: " /"; white-space: pre }
+.rotation-list {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column;
+  column-gap: 36px; border-top: 1px solid var(--rule);
+}
+.rotation-list button {
+  display: grid; align-items: center; grid-template-columns: 30px 30% 1fr auto;
+  gap: 12px; text-align: left; padding: 13px 0; min-width: 0;
+  border-bottom: 1px solid var(--rule); cursor: pointer; transition: color .2s;
+}
+.rotation-list b { font: 500 18px Georgia,serif }
+.rotation-list :is(b,span) { white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.rotation-list span { color: var(--quiet); font-size: 15px }
+.rotation-list button:disabled { opacity: .65; cursor: default }
+.rotation-list button:disabled > span:last-child { font-size: 10px }
+.rotation-list button:is([aria-current=true],:enabled:hover) :is(b,span:first-child) { color: var(--copper) }
+@supports (position-anchor: --music-stage) {
+  body:has(.music-page) .scout {
+    transition: none;
+    position: absolute; position-anchor: --music-stage;
+    left: calc(anchor(right) - 10%); top: anchor(center); bottom: auto;
+    translate: -50% -50%; width: clamp(90px, 12vw, 154px);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .score-info small[data-active=true] i { animation: hum .5s alternate infinite }
+  .record-art { animation: cover-arrive .45s ease-out }
+  @keyframes cover-arrive { from { opacity: .3; transform: scale(.94) rotate(-3deg) } }
+}
+@media (max-width: 980px) {
+  .rotation-list { display: block }
+  .rotation-list button { width: 100% }
+  .score-controls { gap: 7px }
+}
+@media (max-width: 720px) {
+  .now-playing { grid-template-columns: 58% 1fr; gap: 20px }
+  .score-info { grid-column: 1/-1 }
+  .music-page header { gap: 10px }
+  .music-page h1 { font-size: 25px }
+  .score-info p { font-size: 16px }
+  .rotation-list button { grid-template-columns: 21px 1fr auto; gap: 3px 8px }
+  .rotation-list button > span:nth-child(3) { grid-column: 2; grid-row: 2; font-size: 14px }
+  .rotation-list button > span:last-child { grid-column: 3; grid-row: 1 }
+  .rotation-list button:disabled > span:last-child { grid-row: 2 }
+  .score-controls { gap: 4px }
+  .score-controls button:nth-child(3) { width: 37px; height: 37px }
+  .score-controls .scout-transport span { font-size: 10px }
+  @supports (position-anchor: --music-stage) {
+    body:has(.music-page) .scout { left: calc(anchor(right) - 14vw); top: calc(anchor(top) + 25vw); width: 23vw }
+  }
+}
