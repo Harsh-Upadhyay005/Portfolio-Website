@@ -1,0 +1,63 @@
+.reading-journal {
+  --rust: #994322;
+  --paper: #fffaf0;
+  text-align: left;
+  color: var(--ink);
+}
+.dark .reading-journal { --rust: #ffb18c; --paper: #29292c }
+.reading-journal header, .reading-journal header a, .reading-journal small, .journal-text span {
+  display: flex; align-items: center; gap: 8px;
+}
+.reading-journal header { justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 16px }
+.reading-journal small { font: 600 11px/1.4 ui-monospace,monospace; text-transform: uppercase; letter-spacing: .1em; color: var(--rust) }
+#top .profile .reading-journal #blog-title, .reading-journal #blog-title {
+  margin: 12px 0 0; font: 500 clamp(36px,5vw,60px)/1.04 Georgia,serif; letter-spacing: -.055em; text-align: left;
+}
+#top .reading-journal #blog-title::after { content: none }
+.reading-journal header a, .journal-text span { font-size: 14px; font-weight: 800 }
+.reading-journal header a { padding-bottom: 5px; border-bottom: 1px solid var(--line) }
+.reading-journal > p, .profile .reading-journal > p { color: var(--sub); font-size: 17px; line-height: 1.6; margin: 12px 0 28px }
+.journal-entries { display: grid; gap: 22px }
+.journal-entry {
+  display: grid; grid-template-columns: 34% 1fr; background: var(--paper); border-radius: 18px;
+  overflow: hidden; border: 1px solid var(--line); color: inherit;
+}
+.journal-art {
+  background: radial-gradient(ellipse at 20% 10%,#f9e6c8,transparent 80%),#d49971;
+  display: grid; place-items: center; perspective: 950px; padding: 36px 0;
+}
+.journal-entry:nth-child(even) .journal-art { background: radial-gradient(ellipse at 20% 10%,#e2eddc,transparent 80%),#84a398 }
+.journal-volume {
+  position: relative; width: min(65%,174px); aspect-ratio: .74; color: #372619; background: #faf6ec;
+  padding: 23px 14px 18px 21px; border-radius: 3px 8px 8px 3px;
+  box-shadow: 2px 1px #a8987f,4px 2px #fffbed,6px 3px #71412c,9px 16px 22px -4px #38261968;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  text-align: center; transform: rotate(-6deg) rotateY(-13deg);
+}
+.journal-volume::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg,#71391e88, #fff8 3%,#643b1d30 6%,transparent 9%) }
+.journal-volume strong { font: bold clamp(16px,2vw,22px)/1 Georgia,serif; letter-spacing: -.04em }
+.reading-journal .journal-volume small { font-size: 8px; letter-spacing: .13em; color: inherit; white-space: nowrap }
+.journal-volume img { width: 100%; height: 46%; object-fit: contain; mix-blend-mode: multiply }
+.journal-entry:nth-child(even) .journal-volume { transform: rotate(5deg) rotateY(-13deg) }
+.journal-text { padding: clamp(22px,4vw,44px); align-self: center }
+.journal-entry .journal-text :is(h2,h3) { margin: 12px 0 14px; font: 600 clamp(24px,3vw,34px)/1.11 Georgia,serif; letter-spacing: -.04em; text-align: left }
+.journal-entry .journal-text p {
+  margin: 0 0 20px; font: italic 18px/1.55 Georgia,serif; color: var(--sub);
+  border-left: 2px solid var(--rust); padding-left: 15px; max-width: 52ch;
+}
+.journal-text span { color: var(--rust) }
+@media (prefers-reduced-motion: no-preference) {
+  .journal-volume, .journal-text svg { transition: transform .55s cubic-bezier(.19,.85,.28,1.1) }
+  .journal-entry:is(:hover,:focus-visible) .journal-volume { transform: translateY(-6px) rotateY(0) scale(1.06) }
+  .journal-entry:is(:hover,:focus-visible) svg { transform: translate(3px,-3px) }
+  .journal-entry { animation: journal-arrive .6s both }
+  .journal-entry:nth-child(even) { animation-delay: .09s }
+  @keyframes journal-arrive { from { opacity: 0; transform: translateY(14px) } }
+}
+@media (max-width: 660px) {
+  .journal-entry { grid-template-columns: 1fr }
+  .journal-art { padding: 28px 0 }
+  .journal-volume { width: 142px; padding: 19px 14px 15px 19px }
+  .journal-volume strong { font-size: 17px }
+  .journal-entry .journal-text p { font-size: 17px }
+}

@@ -1,0 +1,183 @@
+.scout {
+  --edge: clamp(58px, (100vw - 1040px) / 4, 160px);
+  --face: 1;
+  position: fixed;
+  z-index: 36;
+  left: var(--edge);
+  bottom: 24px;
+  translate: -50% 0;
+  width: clamp(84px, 7.6vw, 122px);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 40%;
+  transition: left .8s cubic-bezier(.45,0,.3,1), bottom .8s ease;
+}
+.scout:not([data-place]), body:has(dialog[open], form:focus-within, input:not([type=range]):focus, textarea:focus) .scout { visibility: hidden }
+.scout[data-blocked]:not([data-jumping],[aria-expanded=true]) { opacity: .12; pointer-events: none }
+.scout[data-place="right"], .scout[data-place="home"] {
+  --face: -1;
+  left: calc(100% - var(--edge));
+}
+.scout[data-place="home"] { left: min(83%, 50% + 450px); bottom: 25svh }
+.scout::before {
+  content: "";
+  position: absolute;
+  bottom: 1%;
+  left: 15%;
+  width: 70%;
+  height: 9%;
+  border-radius: 50%;
+  background: #362c4238;
+  filter: blur(2px);
+}
+.scout svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  scale: var(--face) 1;
+  filter: drop-shadow(0 3px 2px #22182224);
+}
+.dark .scout svg { filter: drop-shadow(0 0 1px #fff4d8) }
+.scout-body { animation: scout-breathe 2.5s ease-in-out infinite alternate }
+.scout-tail { transform-origin: 46px 95px; animation: scout-wag 1.45s ease-in-out infinite alternate }
+.scout-eyes { transform-origin: 61px 40px; animation: scout-blink 4.7s infinite }
+.scout-paw { transform-origin: 79px 81px; animation: scout-wave 3.8s ease-in-out infinite }
+.scout-head { transform-origin: 60px 63px; transition: transform .32s ease }
+.scout:is(:hover,:focus-visible) .scout-head { transform: rotate(9deg) }
+.scout:is(:hover,:focus-visible,[data-listening=true]) .scout-paw { animation: scout-bop .48s ease-in-out infinite alternate }
+.scout[data-walking] .scout-legs path { animation: scout-step .32s ease-in-out infinite }
+.scout[data-walking] .scout-legs path + path { animation-delay: -.16s }
+.scout[data-walking] .scout-body { animation-duration: .16s }
+.scout[data-jumping] { pointer-events: none }
+.scout[data-jumping] svg { animation: scout-leap .8s ease-in-out }
+.scout[data-playing] svg { animation: scout-pounce .62s ease-in-out }
+.scout-heart {
+  position: absolute;
+  left: 50%;
+  top: -14%;
+  translate: -50% 0;
+  opacity: 0;
+  color: #f34f78;
+  font-size: 24px;
+  pointer-events: none;
+}
+.scout[data-playing] .scout-heart { animation: scout-love .9s ease-out }
+@keyframes scout-breathe { to { transform: translateY(3px) } }
+@keyframes scout-wag { from { transform: rotate(-12deg) } to { transform: rotate(20deg) } }
+@keyframes scout-wave {
+  0%, 55%, 75%, 100% { transform: rotate(15deg) }
+  65%, 85% { transform: rotate(-17deg) translateX(4px) }
+}
+@keyframes scout-bop { from { transform: rotate(19deg) } to { transform: rotate(-16deg) translateX(5px) } }
+@keyframes scout-blink { 0%, 45%, 49%, 100% { transform: scaleY(1) } 47% { transform: scaleY(.06) } }
+@keyframes scout-step {
+  25% { transform: translate(5px,-8px) }
+  50% { transform: translate(10px,0) }
+  85% { transform: translate(-5px,0) }
+}
+@keyframes scout-leap {
+  12% { transform: translateY(4%) scaleY(.92) }
+  48% { transform: translateY(-17svh) rotate(-12deg) }
+  90% { transform: translateY(3%) scaleY(.94) }
+}
+@keyframes scout-pounce {
+  18%, 84% { transform: translateY(6%) scaleY(.88) }
+  49% { transform: translateY(-38%) rotate(8deg) }
+}
+@keyframes scout-love {
+  15%, 65% { opacity: 1 }
+  to { opacity: 0; transform: translateY(-55px) scale(1.4) }
+}
+@media (max-width: 1180px) {
+  .scout { --edge: 43px; width: 72px; bottom: 78px }
+  .scout[data-place="home"] { left: calc(100% - var(--edge)); bottom: 105px }
+}
+@media (max-width: 800px) {
+  body:has(.music-page) .scout { bottom: 12px }
+  .scout { --edge: 30px; width: 54px; bottom: 78px }
+  .scout[data-place="home"] { bottom: 78px }
+  .scout[data-walking] { pointer-events: none }
+}
+.scout-note {
+  position: absolute;
+  right: -3%;
+  top: -10%;
+  font-size: clamp(14px, 1.4vw, 21px);
+  color: #4774ec;
+  font-weight: 900;
+  animation: scout-tune 2s ease-in-out infinite alternate;
+}
+.scout-smile { display: none }
+.scout:is([data-playing],[data-listening=true]) .scout-smile { display: block }
+.scout:is([data-playing],[data-listening=true]) .scout-eyes { display: none }
+.scout-headphones { opacity: 0; transform: translateY(-6px); transition: opacity .28s, transform .32s }
+.scout:is([aria-expanded=true],[data-listening=true],:hover) .scout-headphones { opacity: 1; transform: none }
+.scout[data-listening=true] .scout-head { animation: scout-groove .52s ease-in-out alternate infinite }
+.scout[data-listening=true] .scout-note { animation-duration: .5s }
+@keyframes scout-tune { to { transform: translateY(-5px) rotate(18deg) } }
+@keyframes scout-groove { from { transform: rotate(-7deg) } to { transform: translateY(3px) rotate(7deg) } }
+#scout-player {
+  position: fixed;
+  z-index: 65;
+  width: min(292px, 100vw - 24px);
+  max-height: calc(100dvh - 30px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #ffffff16;
+  background: #191616;
+  box-shadow: 0 12px 36px #160e0b40;
+  color: #fff7ed;
+  text-align: left;
+  padding: 17px 18px 13px;
+  border-radius: 18px;
+  font: 14px/1.4 Georgia, serif;
+}
+#scout-player header, .scout-transport, #scout-player button, #scout-player a { display: flex; gap: 7px; align-items: center }
+#scout-player header, #scout-player a {
+  color: #baab9d;
+  font: 500 10px/1.4 var(--font-geist-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+#scout-player header span { display: flex; gap: 2px; align-items: end; height: 10px }
+#scout-player header i { width: 3px; height: 4px; background: #e5915c; transform-origin: bottom }
+#scout-player header i:nth-child(2) { height: 7px }
+@media (prefers-reduced-motion: no-preference) {
+  #scout-player header[data-playing=true] i { animation: hum .38s infinite alternate ease-in-out }
+  #scout-player header[data-playing=true] i:nth-child(2) { animation-delay: -.29s }
+  #scout-player header[data-playing=true] i:last-child { animation-delay: -.16s }
+  @keyframes hum { from { transform: scaleY(.45) } to { transform: scaleY(1.75) } }
+}
+#scout-player strong, #scout-player small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#scout-player strong { font: 500 25px/1.2 Georgia,serif; letter-spacing: -.035em; margin: 10px 0 3px }
+#scout-player small { color: #d4c6ba; font-size: 14px }
+#scout-player button {
+  min-height: 32px; min-width: 32px; justify-content: center;
+  cursor: pointer; transition: scale .18s; color: #d4c6ba;
+}
+#scout-player button:hover { color: white; scale: 1.08 }
+#scout-player button:disabled { opacity: .5; cursor: default }
+#scout-player button svg { fill: currentColor }
+#scout-player input[type=range] {
+  display: block; appearance: none; width: 100%; height: 22px; margin: 6px 0 0;
+  background: linear-gradient(to right,#df8954 var(--progress),#413a37 var(--progress)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+#scout-player input::-webkit-slider-thumb { appearance: none; width: 5px; height: 5px; border-radius: 50%; background: #f09964; box-shadow: 0 0 8px #eb874d }
+#scout-player input::-moz-range-thumb { width: 5px; height: 5px; border: none; background: #ef935d }
+.scout-transport { justify-content: space-between; margin: 7px 0 12px; font-variant-numeric: tabular-nums; font-size: 12px }
+#scout-player .scout-transport { justify-content: flex-start; margin: 0 }
+#scout-player .scout-transport span { display: none }
+#scout-player .scout-transport button:nth-child(3) {
+  width: 44px; height: 44px; background: #df8954; color: #21140e; border-radius: 50%;
+  box-shadow: 0 4px 13px #df895440;
+}
+#scout-player > a { gap: 4px; position: absolute; right: 18px; bottom: 13px; height: 44px }
+#scout-player > a:hover { color: #ffa975 }
+@media (prefers-reduced-motion: reduce) {
+  .scout-headphones { transition: none }
+  .scout, .scout * { animation: none !important; transition: none !important }
+  .scout[data-playing] .scout-heart { opacity: 1 }
+}
