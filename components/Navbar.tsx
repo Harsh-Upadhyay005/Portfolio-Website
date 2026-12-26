@@ -34,3 +34,4 @@ export default function Navbar({ project }: { project?: Project }) {
     </nav>
   );
 }
+
