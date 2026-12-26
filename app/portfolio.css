@@ -86,8 +86,7 @@
 #top #activity .portfolio-panel { padding: 0; text-align: left; max-width: none }
 #top .activity-grid:empty { display: none }
 #top .status-toast:not(:empty) { bottom: 100px }
-#top .portfolio-header > div { margin-block: 18px 0 }
-#top .portfolio-header > div + div { margin-top: 24px }
+#top .portfolio-header > .social-links { margin-block: 18px 0 }
 
 .work-notch {
   position: fixed;
@@ -300,6 +299,10 @@
 }
 @media (min-width: 640px) and (min-height: 688px) {
   #top .portfolio-header { justify-content: center; min-height: calc(min(100svh, 992px) - 64px); padding-bottom: 72px }
+}
+@media (min-width: 640px) and (max-height: 687px) {
+  #top .portfolio-header { padding-top: 60px }
+  #top .arc-wrap { height: clamp(160px, 100svh - 455px, 220px); --photo: 86px; --app: 62px }
 }
 @media (max-width: 799px) {
   #top .arc-wrap { --photo: 88px; --app: 48px; width: min(320px, 100vw - 48px); height: 192px }

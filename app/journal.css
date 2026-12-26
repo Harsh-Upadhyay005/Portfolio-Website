@@ -1,29 +1,69 @@
-.event-pass { display: grid; grid-template-columns: 1fr 24%; padding: var(--gutter); gap: 28px }
-.event-copy small { text-transform: uppercase; font-weight: 850; letter-spacing: .08em; font-size: 12px }
-.event-copy small span { width: 9px; height: 9px; border-radius: 50%; background: #fa823f }
-.event-copy h3 { margin-top: 14px; font-size: clamp(32px,4vw,46px) }
-.event-copy p { max-width: 62ch; margin-bottom: 20px }
-.event-pass a { display: inline-flex; gap: 7px; align-items: center; font-weight: 800 }
-.event-stub {
-  display: grid; align-content: center; justify-items: center; gap: 6px;
-  border-left: 2px dashed var(--line); padding-left: 22px;
-  font: 600 11px var(--font-geist-mono), monospace; letter-spacing: .1em;
+.album-heading, .album-heading button, .event-note, .event-note a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.event-stub b { font-size: 19px; letter-spacing: .34em; padding-left: .34em; color: var(--accent) }
-.event-stub strong { font: 900 clamp(40px,5vw,64px)/1 var(--font-nunito); letter-spacing: -.06em }
-.event-stub i { width: 130px; height: 34px; margin-top: 12px; background: repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 12px,transparent 12px 14px) }
-.photo-strip { display: grid; grid-template-columns: 1.35fr .9fr 1fr 1fr; gap: 10px; grid-column: 1/-1 }
-.photo-strip button { position: relative; overflow: hidden; border-radius: 16px; cursor: zoom-in }
-.photo-strip img { width: 100%; height: clamp(170px,19vw,225px); object-fit: cover; transition: transform .5s var(--spring) }
-.photo-strip button:is(:hover,:focus-visible) img { transform: scale(1.08) }
-.photo-strip svg { position: absolute; bottom: 10px; right: 10px; color: white; filter: drop-shadow(0 1px 3px black) }
-.lightbox .album-buttons { margin: 12px; text-align: center }
+.album-heading { justify-content: space-between; flex-wrap: wrap; margin-bottom: 22px }
+#top .profile #album-title { margin: 0 }
+.album-heading button {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 10px 15px;
+  font-size: 14px;
+  font-weight: 750;
+  background: var(--card);
+}
+.album-heading button:hover { color: var(--accent) }
+.event-mosaic {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  aspect-ratio: 2.85;
+  gap: clamp(6px, 1vw, 12px);
+}
+.event-mosaic button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--field);
+  cursor: zoom-in;
+}
+.event-mosaic button:first-child { grid-row: span 2 }
+.event-mosaic img { object-fit: cover }
+.event-mosaic button:nth-child(3) img { object-position: center 40% }
+.event-mosaic svg {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  color: white;
+  opacity: 0;
+  filter: drop-shadow(0 1px 3px black);
+}
+.event-mosaic button:is(:hover,:focus-visible) svg { opacity: 1 }
+.event-note { gap: 5%; padding: 24px 0; border-bottom: 1px solid var(--line) }
+.event-note div { flex: none }
+.event-note small { color: var(--sub); font-size: 13px }
+.event-note h3 { margin-top: 5px; letter-spacing: -.04em }
+.event-note p { margin: 0; max-width: 64ch; font-size: 16px }
+.event-note a { display: inline-flex; gap: 1px; font-weight: 800; color: var(--accent) }
+.profile .lightbox { width: min(94vw, 1060px); padding: 0; overflow: hidden }
+.album-stage { height: min(66dvh, 68vw); position: relative; background: #141414; touch-action: pan-y pinch-zoom }
+.profile .album-stage img { width: 100%; height: 100%; object-fit: contain; max-height: none }
+.lightbox .album-buttons { padding: 0 14px; text-align: center }
+.lightbox .album-buttons span { flex: 1 }
 .lightbox .album-buttons button { flex: none }
+@media (prefers-reduced-motion: no-preference) {
+  .event-mosaic img { transition: transform .5s ease }
+  .event-mosaic svg { transition: opacity .25s }
+  .event-mosaic button:is(:hover,:focus-visible) img { transform: scale(1.05) }
+}
 @media (max-width: 680px) {
-  .event-pass { grid-template-columns: minmax(0,1fr) }
-  .event-stub { display: none }
-  .event-pass { gap: 20px }
-  .photo-strip { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px }
-  .photo-strip img { height: auto; aspect-ratio: 1 }
-  .photo-strip button { border-radius: 12px }
+  .album-heading { margin-bottom: 16px }
+  #top .profile #album-title { font-size: clamp(24px, 6.5vw, 34px) }
+  .album-heading button { font-size: 12px; padding: 8px 10px; gap: 4px }
+  .event-mosaic { grid-template-columns: repeat(2, 1fr); grid-template-rows: 2fr 1fr 1fr; aspect-ratio: .76 }
+  .event-mosaic button:first-child { grid-column: span 2; grid-row: auto }
+  .event-note { display: grid; gap: 10px; padding: 18px 0 }
+  .album-stage { height: min(62dvh, 118vw) }
+  .lightbox .album-buttons { font-size: 12px; gap: 6px }
 }

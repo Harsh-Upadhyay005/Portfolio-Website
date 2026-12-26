@@ -2,13 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpenText, CalendarDays, CloudSunRain, Copy, FileText, Github, Joystick, Landmark, Linkedin, MonitorPlay } from "lucide-react";
+import { BookOpenText, CloudSunRain, FileText, Github, Joystick, Landmark, Linkedin, MonitorPlay } from "lucide-react";
 import { useProjectDock } from "./useProjectDock";
 import Navbar from "./Navbar";
 import ThemeToggleButton from "./ThemeToggleButton";
-import { notifyToast } from "./ToastOutput";
-
-const EMAIL = "uharsh328@gmail.com";
 
 const ARC_ITEMS = [
   { id: "app0", name: "BharatSetu", x: "8%", y: "53%", r: "-10deg", Icon: Landmark },
@@ -20,14 +17,6 @@ const ARC_ITEMS = [
 
 export default function Hero() {
   const { arc, dock, active } = useProjectDock();
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      notifyToast("Email copied");
-    } catch {
-      window.prompt("Copy this address", EMAIL);
-    }
-  };
 
   return (
     <>
@@ -77,17 +66,6 @@ export default function Hero() {
       <p className="mx-auto max-w-[38rem] text-[17px] sm:text-[18px] text-[var(--sub)]">
         Full-stack developer and data science student building tools for the web.
       </p>
-
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
-        <a className="portfolio-btn ink" href="#contact">
-          <CalendarDays size={16} />
-          Book a call
-        </a>
-        <button type="button" className="portfolio-btn" onClick={handleCopyEmail}>
-          <Copy size={16} />
-          Copy email
-        </button>
-      </div>
 
       <div className="social-links flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[15px] font-bold">
         <a href="/Resume-final(2)%20(1).pdf" target="_blank" rel="noopener noreferrer"><FileText size={17}/>Resume</a>
