@@ -27,7 +27,6 @@ export default function Navbar({ project }: { project?: Project }) {
       </strong>}
     </button>
     <div inert={!open} onClick={event => { if ((event.target as Element).closest("a")) setOpen(false); }}>
-      <a href="#top">Home</a>
       <a href="#projects">Projects</a>
       <a href="#contact">Book a call</a>
       <ThemeToggleButton />

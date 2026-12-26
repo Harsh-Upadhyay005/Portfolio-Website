@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Github, Linkedin, MapPin, Maximize2, Search, X } from "lucide-react";
-import { PROJECTS } from "./Projects";
 
 // Adapted from ncdai’s Chevrons Up Down icon for a controlled disclosure.
 function MenuChevrons({ open }: { open: boolean }) {
@@ -17,7 +16,7 @@ function MenuChevrons({ open }: { open: boolean }) {
 const sections = [
   ["top","Home"], ["about","About"], ["skills","Skills"],
   ["hackathons","Hackathons"], ["projects","Projects"],
-  ["activity","GitHub"], ["contact","Contact"],
+  ["blog","Blog"], ["contact","Contact"],
 ];
 
 export function SectionMenu() {
@@ -57,38 +56,55 @@ export function SectionMenu() {
   </>;
 }
 
+const frames = [
+  { file: 3, caption: "The India Innovates stage" },
+  { file: 2, caption: "Inside the exhibition hall" },
+  { file: 1, caption: "The entrance at dusk" },
+  { file: 4, caption: "Sunset outside the venue" },
+];
+
 export function Album() {
-  const [photo, setPhoto] = useState(1);
+  const [photo, setPhoto] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
-  const image = <Image key={photo} src={`/hackathons/Bharat${photo}.jpeg`} alt={`India Innovates hackathon, photo ${photo} of 4`} width={1200} height={800}/>;
-  const change = (step: number) => setPhoto(n => (n + step + 3) % 4 + 1);
+  const change = (step: number) => setPhoto(n => (n + step + frames.length) % frames.length);
   const controls = <div className="album-buttons">
     <button aria-label="Previous photo" onClick={() => change(-1)}><ArrowLeft size={19}/></button>
-    <span aria-live="polite">{photo} / 4</span>
+    <span aria-live="polite">{photo + 1} / {frames.length} · {frames[photo].caption}</span>
     <button aria-label="Next photo" onClick={() => change(1)}><ArrowRight size={19}/></button>
   </div>;
   return <section id="hackathons">
     <h2>Hackathons &amp; IRL</h2>
-    <div className="album surface">
-      <button className="album-photo" aria-label="Enlarge event photo" onClick={() => modal.current?.showModal()}>{image}<Maximize2/></button>
-      <div><small>March 2026</small><h3>India Innovates</h3>
-        <p>I built BharatSetu to help government offices assign citizen complaints, follow up on delays and record how each case was resolved.</p>
-        <a href="#app0">Explore BharatSetu ↗</a>{controls}
+    <div className="event-pass surface">
+      <div className="event-copy">
+        <small><span/> Hackathon · March 2026</small>
+        <h3>India Innovates</h3>
+        <p>What happens after a citizen files a complaint? I built BharatSetu to help government teams assign each case, follow up on delays and record the outcome.</p>
+        <a href="#app0">Explore BharatSetu <ArrowUpRight size={17}/></a>
+      </div>
+      <div className="event-stub" aria-hidden="true">
+        <b>MAR</b><strong>2026</strong><i/>INDIA INNOVATES
+      </div>
+      <div className="photo-strip">
+        {frames.map(({file, caption}, index) => (
+          <button key={file} aria-label={`Enlarge photo: ${caption}`} onClick={() => {
+            setPhoto(index);
+            modal.current?.showModal();
+          }}>
+            <Image src={`/hackathons/Bharat${file}.jpeg`} alt={caption} width={530} height={430} sizes="(max-width: 650px) 45vw, 260px"/>
+            <Maximize2 size={17}/>
+          </button>
+        ))}
       </div>
     </div>
     <dialog className="lightbox" ref={modal} aria-label="Hackathon photos" onKeyDown={e => {
       if (e.key === "ArrowLeft") change(-1);
       if (e.key === "ArrowRight") change(1);
     }}>
-      <button aria-label="Close gallery" onClick={() => modal.current?.close()}><X/></button>{image}{controls}
+      <button aria-label="Close gallery" onClick={() => modal.current?.close()}><X/></button>
+      <Image key={photo} src={`/hackathons/Bharat${frames[photo].file}.jpeg`} alt={frames[photo].caption} width={1400} height={1000} unoptimized/>
+      {controls}
     </dialog>
   </section>;
-}
-
-export function Repositories() {
-  return <div className="repos">{PROJECTS.slice(0,3).map(p =>
-    <a key={p.id} href={p.githubUrl} target="_blank" rel="noreferrer"><Github size={18}/>{p.name}<ArrowUpRight size={16}/></a>
-  )}</div>;
 }
 
 const email = "uharsh328@gmail.com";

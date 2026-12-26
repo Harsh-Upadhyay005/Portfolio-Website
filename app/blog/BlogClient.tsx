@@ -1,43 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import ReadingJournal from "@/components/ReadingJournal";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Calendar,
-  ArrowRight,
+
   X,
   Clock,
 } from "lucide-react";
 import { blogPosts, BlogPost } from "@/lib/blog-data";
 import ThemeToggleButton from "@/components/ThemeToggleButton";
 
-export default function BlogClient() {
-  const [selectedTag, setSelectedTag] = useState<string>("All");
-  const [activePost, setActivePost] = useState<BlogPost | null>(null);
+export default function BlogClient({ slug }: { slug?: string }) {
+  const [activePost, setActivePost] = useState<BlogPost | null>(() =>
+    blogPosts.find(post => post.slug === slug) ?? null
+  );
 
-  const tags = ["All", "AI", "Personal"];
+  function closePost() {
+    setActivePost(null);
+    window.history.replaceState(null, "", "/blog");
+  }
 
-  const getTagCount = (tag: string) => {
-    if (tag === "All") return blogPosts.length;
-    return blogPosts.filter((post) => post.tags.includes(tag)).length;
-  };
-
-  const filteredPosts = blogPosts.filter((post) => {
-    if (selectedTag === "All") return true;
-    return post.tags.includes(selectedTag);
-  });
+  useEffect(() => {
+    if (!activePost) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") closePost();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [activePost]);
 
   return (
-    <div className="min-h-screen bg-[#faf9f6] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors">
+    <div className="min-h-screen bg-[var(--bg)] dark:bg-[#2C2D30] text-[#43464B] dark:text-[#F4EFE6] transition-colors">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 bg-[#faf9f6]/80 dark:bg-zinc-950/60 backdrop-blur-xl border-b border-zinc-200/80 dark:border-zinc-800">
+      <header className="sticky top-0 z-40 bg-[#F5F0E6]/85 dark:bg-[#2C2D30]/85 backdrop-blur-xl border-b border-[#DED5C5] dark:border-[#43454B]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors group"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#63676E] dark:text-[#D3CBBF] hover:text-[#3D4045] dark:hover:text-[#F4EFE6] transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             <span>Home</span>
@@ -55,126 +63,19 @@ export default function BlogClient() {
                 height={32}
                 className="w-8 h-8 object-contain"
               />
-              <span className="font-semibold text-sm hidden sm:inline text-zinc-800 dark:text-zinc-200">
+              <span className="font-semibold text-sm hidden sm:inline text-[#4B4E54] dark:text-[#F4EFE6]">
                 Harsh Upadhyay
               </span>
             </Link>
 
-            <ThemeToggleButton className="p-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700/80 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer flex items-center justify-center" />
+            <ThemeToggleButton className="p-2 rounded-xl bg-[#FBF8F1] dark:bg-[#3A3C41] border border-[#DDD4C3] dark:border-[#4E5057] hover:bg-[#EFE8DA] dark:hover:bg-[#46484E] transition-colors cursor-pointer flex items-center justify-center" />
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="mb-8 sm:mb-10">
-          <h1 className="text-4xl sm:text-5xl font-serif font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
-            Blogs
-          </h1>
-          <p className="text-zinc-500 dark:text-zinc-400 text-sm sm:text-base mt-2 font-normal">
-            Because I like to write.
-          </p>
-
-          <div className="flex items-center gap-2.5 mt-6">
-            {tags.map((tag) => {
-              const isActive = selectedTag === tag;
-              const count = getTagCount(tag);
-              return (
-                <button
-                  key={tag}
-                  onClick={() => setSelectedTag(tag)}
-                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer ${isActive
-                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm"
-                    : "bg-white/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/90 dark:border-zinc-800"
-                    }`}
-                >
-                  <span>{tag}</span>
-                  <span
-                    className={`text-[11px] px-1.5 py-0.2 rounded-full font-semibold ${isActive
-                      ? "bg-zinc-800 text-zinc-200 dark:bg-zinc-200 dark:text-zinc-800"
-                      : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-                      }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Blog Posts */}
-        <div className="space-y-6">
-          {filteredPosts.map((post) => (
-            <motion.div
-              key={post.id}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="group relative bg-white/70 dark:bg-zinc-900/50 backdrop-blur-sm border border-dashed border-zinc-300/90 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700 rounded-2xl sm:rounded-3xl p-5 sm:p-6 transition-all duration-200 shadow-xs"
-            >
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-7">
-                <div className="relative w-full sm:w-[280px] md:w-[320px] shrink-0 h-[180px] sm:h-[190px] rounded-xl overflow-hidden bg-[#f5f4ef] dark:bg-zinc-950/60 border border-zinc-200/60 dark:border-zinc-800/80 flex items-center justify-center p-2">
-                  <Image
-                    src={post.coverImage}
-                    alt={post.title}
-                    fill
-                    className="object-contain p-1 group-hover:scale-[1.02] transition-transform duration-300"
-                    sizes="(max-width: 640px) 100vw, 320px"
-                    priority
-                  />
-                </div>
-
-                <div className="flex-1 flex flex-col justify-between w-full h-full">
-                  <div>
-                    <h2
-                      onClick={() => setActivePost(post)}
-                      className="font-serif sm:font-sans text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 leading-snug cursor-pointer group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors"
-                    >
-                      {post.title}
-                    </h2>
-
-                    <p className="text-zinc-600 dark:text-zinc-400 text-xs sm:text-sm mt-2.5 mb-4 leading-relaxed line-clamp-2 sm:line-clamp-3">
-                      {post.subtitle}
-                    </p>
-                  </div>
-
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-4 text-xs">
-                      {post.tags.map((tag) => {
-                        const isAI = tag === "AI";
-                        return (
-                          <span
-                            key={tag}
-                            className={`px-2.5 py-0.5 rounded-md font-medium text-[11px] border ${isAI
-                              ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200/70 dark:border-rose-900/50"
-                              : "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200/70 dark:border-purple-900/50"
-                              }`}
-                          >
-                            {tag}
-                          </span>
-                        );
-                      })}
-
-                      <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 text-xs ml-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        <span>{post.date}</span>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => setActivePost(post)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/60 transition-all cursor-pointer"
-                    >
-                      <span>Read Now</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+      <main className="max-w-5xl mx-auto px-5 py-12 sm:py-16">
+        <ReadingJournal posts={blogPosts} archive />
       </main>
 
       {/* Reader Modal */}
@@ -182,40 +83,40 @@ export default function BlogClient() {
         {activePost && (
           <div
             className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
-            onClick={() => setActivePost(null)}
+            onClick={closePost}
           >
-            <motion.div
+            <motion.div role="dialog" aria-modal="true" aria-label={activePost.title}
               initial={{ opacity: 0, scale: 0.98, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98, y: 15 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl max-h-[92vh] bg-[#faf9f6] dark:bg-zinc-900 rounded-2xl sm:rounded-3xl shadow-2xl border border-zinc-200 dark:border-zinc-800 overflow-y-auto flex flex-col"
+              className="relative w-full max-w-3xl max-h-[92vh] bg-[#F5F0E6] dark:bg-[#2C2D30] rounded-2xl sm:rounded-3xl shadow-2xl border border-[#DED5C5] dark:border-[#47494F] overflow-y-auto flex flex-col"
             >
-              <div className="sticky top-0 z-20 bg-[#faf9f6]/95 dark:bg-zinc-900/95 backdrop-blur-md px-6 py-4 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between">
+              <div className="sticky top-0 z-20 bg-[#F5F0E6]/95 dark:bg-[#2C2D30]/95 backdrop-blur-md px-6 py-4 border-b border-[#DED5C5] dark:border-[#45474D] flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {activePost.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-xs px-2.5 py-0.5 rounded-md font-medium bg-zinc-200/70 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200"
+                      className="text-xs px-2.5 py-0.5 rounded-md font-medium bg-[#EAE3D5] dark:bg-[#3E4045] text-[#4B4E54] dark:text-[#F4EFE6]"
                     >
                       {tag}
                     </span>
                   ))}
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400 ml-2">
+                  <span className="text-xs text-[#6D7178] dark:text-[#CFC6B8] ml-2">
                     {activePost.date} • {activePost.readTime}
                   </span>
                 </div>
 
                 <button
-                  onClick={() => setActivePost(null)}
-                  className="p-1.5 rounded-full hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer"
-                  aria-label="Close modal"
+                  onClick={closePost}
+                  className="p-1.5 rounded-full hover:bg-[#EAE3D5] dark:hover:bg-[#3E4045] text-[#565A61] dark:text-[#E5DDD0] transition-colors cursor-pointer"
+                  autoFocus aria-label="Close essay"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="relative w-full h-64 sm:h-80 bg-[#f5f4ef] dark:bg-zinc-950 p-4 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center">
+              <div className="relative w-full shrink-0 h-44 sm:h-56 bg-[#EFE8DA] dark:bg-[#252629] p-4 border-b border-[#DED5C5] dark:border-[#45474D] flex items-center justify-center">
                 <Image
                   src={activePost.coverImage}
                   alt={activePost.title}
@@ -225,22 +126,22 @@ export default function BlogClient() {
                 />
               </div>
 
-              <div className="p-6 sm:p-10 max-w-2xl mx-auto space-y-5 text-zinc-800 dark:text-zinc-200">
-                <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight">
+              <div className="p-6 sm:p-10 max-w-2xl mx-auto space-y-5 text-[#4B4E54] dark:text-[#EBE3D4]">
+                <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#43464B] dark:text-[#F4EFE6] leading-tight">
                   {activePost.title}
                 </h1>
 
-                <p className="text-zinc-600 dark:text-zinc-400 text-base sm:text-lg font-medium italic border-l-3 border-orange-500 pl-4 py-1">
+                <p className="text-[#63676E] dark:text-[#D3CBBF] text-base sm:text-lg font-medium italic border-l-3 border-[#63676E] dark:border-[#CFC6B8] pl-4 py-1">
                   {activePost.subtitle}
                 </p>
 
-                <div className="pt-4 space-y-4 text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 font-normal">
+                <div className="pt-4 space-y-4 text-base sm:text-lg font-serif leading-relaxed text-[#565A61] dark:text-[#E2D9C9] font-normal">
                   {activePost.content.map((block, idx) => {
                     if (block.startsWith("### ")) {
                       return (
                         <h3
                           key={idx}
-                          className="font-serif sm:font-sans text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100 pt-3 pb-1"
+                          className="font-serif sm:font-sans text-lg sm:text-xl font-bold text-[#43464B] dark:text-[#F4EFE6] pt-3 pb-1"
                         >
                           {block.replace("### ", "")}
                         </h3>
@@ -254,9 +155,9 @@ export default function BlogClient() {
                           {lines.map((line, lIdx) => (
                             <li
                               key={lIdx}
-                              className="text-zinc-700 dark:text-zinc-300 flex items-start gap-2"
+                              className="text-[#565A61] dark:text-[#E2D9C9] flex items-start gap-2"
                             >
-                              <span className="text-orange-500 mt-1.5">•</span>
+                              <span className="text-[#63676E] dark:text-[#CFC6B8] mt-1.5">•</span>
                               <span
                                 dangerouslySetInnerHTML={{
                                   __html: line
@@ -284,17 +185,17 @@ export default function BlogClient() {
                   })}
                 </div>
 
-                <div className="pt-8 mt-8 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs text-zinc-500">
+                <div className="pt-8 mt-8 border-t border-[#DED5C5] dark:border-[#45474D] flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs text-[#6D7178] dark:text-[#CFC6B8]">
                     <Clock className="w-3.5 h-3.5" />
                     <span>Finished reading</span>
                   </div>
 
                   <button
-                    onClick={() => setActivePost(null)}
-                    className="px-5 py-2 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                    onClick={closePost}
+                    className="px-5 py-2 rounded-full bg-[#4B4E54] dark:bg-[#F4EFE6] text-[#F7F2E9] dark:text-[#2C2D30] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
                   >
-                    Close Story
+                    Close essay
                   </button>
                 </div>
               </div>
