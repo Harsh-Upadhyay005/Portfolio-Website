@@ -2,37 +2,47 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpenText, CloudSunRain, FileText, Github, Joystick, Landmark, Linkedin, MonitorPlay } from "lucide-react";
+import { BookOpenText, CloudSunRain, FileText, Joystick, Landmark, MonitorPlay } from "lucide-react";
+import { SiGithub, SiLeetcode, SiLinkedin, SiX } from "react-icons/si";
 import { useProjectDock } from "./useProjectDock";
 import Navbar from "./Navbar";
 import ThemeToggleButton from "./ThemeToggleButton";
 
-const ARC_ITEMS = [
-  { id: "app0", name: "BharatSetu", x: "8%", y: "53%", r: "-10deg", Icon: Landmark },
-  { id: "app1", name: "WebMeet", x: "22%", y: "15%", r: "6deg", Icon: MonitorPlay },
-  { id: "app2", name: "Weather Dashboard", x: "50%", y: "0%", r: "0deg", Icon: CloudSunRain },
-  { id: "app3", name: "Simon Says Matrix", x: "78%", y: "15%", r: "-8deg", Icon: Joystick },
-  { id: "app4", name: "Writing & Portfolio", x: "92%", y: "53%", r: "9deg", Icon: BookOpenText },
+const NAV_PROJECTS = [
+  { id: "app0", name: "BharatSetu", Icon: Landmark },
+  { id: "app1", name: "WebMeet", Icon: MonitorPlay },
+  { id: "app2", name: "Weather Dashboard", Icon: CloudSunRain },
+  { id: "app3", name: "Simon Says Matrix", Icon: Joystick },
+  { id: "app4", name: "Writing & Portfolio", Icon: BookOpenText },
+];
+
+const SOCIALS = [
+  { name: "Twitter (X)", href: "https://twitter.com/HarshUpadhyay005", Icon: SiX, color: "#080809", x: "10%", y: "50%", r: "-10deg" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/harshupadhyay005", Icon: SiLinkedin, color: "#0a66c2", x: "35%", y: "5%", r: "6deg" },
+  { name: "LeetCode", href: "https://leetcode.com/u/inx8Cyf9qH/", Icon: SiLeetcode, color: "#ffa116", x: "65%", y: "5%", r: "-6deg" },
+  { name: "GitHub", href: "https://github.com/Harsh-Upadhyay005", Icon: SiGithub, color: "#24292f", x: "90%", y: "50%", r: "10deg" },
 ];
 
 export default function Hero() {
-  const { arc, dock, active } = useProjectDock();
+  const { arc, dock, active } = useProjectDock(NAV_PROJECTS);
 
   return (
     <>
-    <Navbar project={ARC_ITEMS[active]} />
+    <Navbar project={NAV_PROJECTS[active]} />
     <header className="portfolio-header">
       <a className="phone-status" href="#contact">Open for work</a>
-      <nav ref={arc} id="arc" className="arc-wrap" aria-label="Jump to project">
-        {ARC_ITEMS.map(({ id, name, x, y, r, Icon }, index) => (
+      <nav ref={arc} id="arc" className="arc-wrap" aria-label="Social links">
+        {SOCIALS.map(({ name, href, Icon, color, x, y, r }, index) => (
           <a
-            key={id}
-            href={`#${id}`}
-            aria-current={index === active ? "location" : undefined}
+            key={name}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label={name}
             className="arc-item"
             style={
               {
+                "--tile": color,
                 "--x": x,
                 "--y": y,
                 "--r": r,
@@ -43,7 +53,7 @@ export default function Hero() {
               } as React.CSSProperties
             }
           >
-            <span className="arc-face"><Icon className="w-[54%] h-[54%]" strokeWidth={2.2} /></span>
+            <span className="arc-face"><Icon size="54%" aria-hidden="true" /></span>
           </a>
         ))}
 
@@ -69,45 +79,12 @@ export default function Hero() {
 
       <div className="social-links flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[15px] font-bold">
         <a href="/Resume-final(2)%20(1).pdf" target="_blank" rel="noopener noreferrer"><FileText size={17}/>Resume</a>
-        <a
-          href="https://twitter.com/HarshUpadhyay005"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:-translate-y-0.5 transition-transform"
-        >
-          𝕏
-        </a>
-        <a
-          href="https://www.linkedin.com/in/harshupadhyay005"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[var(--sub)] hover:text-[var(--ink)] hover:-translate-y-0.5 transition-all"
-        >
-          <Linkedin size={17} /> LinkedIn
-        </a>
-        <a
-          href="https://github.com/Harsh-Upadhyay005"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:-translate-y-0.5 transition-transform"
-        >
-          <Github size={17} /> GitHub
-        </a>
         <Link href="/blog" className="text-[var(--sub)] hover:text-[var(--ink)] hover:-translate-y-0.5 transition-all">
           Blog
         </Link>
       </div>
 
-      <nav ref={dock} className="portfolio-dock" aria-label="Social links and appearance">
-        <a href="https://twitter.com/HarshUpadhyay005" aria-label="X" target="_blank" rel="noreferrer">
-          𝕏
-        </a>
-        <a href="https://www.linkedin.com/in/harshupadhyay005" aria-label="LinkedIn" target="_blank" rel="noreferrer">
-          <Linkedin size="54%" />
-        </a>
-        <a href="https://github.com/Harsh-Upadhyay005" aria-label="GitHub" target="_blank" rel="noreferrer">
-          <Github size="58%" />
-        </a>
+      <nav ref={dock} className="portfolio-dock" aria-label="Appearance">
         <ThemeToggleButton className="cursor-pointer [&>svg]:w-5 [&>svg]:h-5" />
       </nav>
     </header>

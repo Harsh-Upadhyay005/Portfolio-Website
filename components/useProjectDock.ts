@@ -7,7 +7,7 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t);
 }
 
-export function useProjectDock() {
+export function useProjectDock(projects: readonly { id: string }[]) {
   const arc = useRef<HTMLElement>(null);
   const dock = useRef<HTMLElement>(null);
   const [active, setActive] = useState(-1);
@@ -17,7 +17,7 @@ export function useProjectDock() {
     const bar = dock.current;
     if (!source || !bar) return;
     const links = Array.from(source.querySelectorAll("a"));
-    const cards = links.map(link => document.getElementById(link.hash.slice(1)));
+    const cards = projects.map(project => document.getElementById(project.id));
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const controls = Array.from(bar.children) as HTMLElement[];
     const faces = links.map(link => link.querySelector<HTMLElement>(".arc-face")!);
@@ -176,6 +176,6 @@ export function useProjectDock() {
       window.removeEventListener("resize", resize);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [projects]);
   return { arc, dock, active };
 }

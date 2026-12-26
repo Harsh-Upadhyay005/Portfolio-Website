@@ -29,7 +29,7 @@
   --day-4: #93cbff;
 }
 #top .portfolio-dock {
-  --unit: min(50px, calc((100vw - 76px) / 9));
+  --unit: min(50px, calc((100vw - 64px) / 5));
   --pad: clamp(6px, 1.6vw, 10px);
   gap: clamp(4px, 1vw, 10px);
   padding: var(--pad);
@@ -49,9 +49,7 @@
   height: var(--unit);
   border-radius: 50%;
 }
-#top .portfolio-dock > :first-child { background: #080809; color: white }
-#top .portfolio-dock > :nth-child(3) { background: white; color: #181818 }
-#top .portfolio-dock > :last-child { background: #cce6ff }
+#top .portfolio-dock > :last-child { background: #cce6ff; color: #242958; border-color: var(--line) }
 .dark #top .portfolio-dock > :last-child { background: #242958 }
 #top .portfolio-dock > :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
 .portfolio-dock > *::before, .arc-item::before {
@@ -183,11 +181,7 @@
   background: var(--card);
   box-shadow: 0 4px 12px #0001;
 }
-#top .arc-item:nth-child(1) { --tile: #7656db }
-#top .arc-item:nth-child(2) { --tile: #ff792f }
-#top .arc-item:nth-child(3) { --tile: #339afb }
-#top .arc-item:nth-child(4) { --tile: #ea4786 }
-#top .arc-item:nth-child(5) { --tile: #16ac87 }
+#top .arc-item[aria-label="LeetCode"] .arc-face { color: #181818 }
 #top .arc-face {
   display: grid;
   place-items: center;
@@ -231,15 +225,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #top .portfolio-dock > *, #top .arc-item[data-flight="landed"] .arc-face { transition: none }
-}
-#top .arc-item[aria-current] .arc-face::after {
-  content: "";
-  position: absolute;
-  bottom: -12%;
-  width: 8%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--ink);
 }
 #top .portfolio-header h1 {
   margin: 28px 0 16px;
