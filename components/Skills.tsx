@@ -1,10 +1,4 @@
-import { Repositories } from "./PortfolioPanels";
-
 const profile = "https://github.com/Harsh-Upadhyay005";
-const stack = [
-  "TypeScript", "React", "Next.js", "Node.js", "Express", "Python", "FastAPI",
-  "PostgreSQL", "MongoDB", "Tailwind CSS", "Docker", "WebRTC", "Supabase", "AWS", "Scikit-Learn",
-];
 
 async function getActivity() {
   try {
@@ -27,7 +21,7 @@ export default async function Activity() {
   const activity = await getActivity();
   return (
     <section id="activity">
-      <h2>GitHub activity &amp; stack</h2>
+      <h2>GitHub activity</h2>
       <div className="surface contributions">
         <h3>Contribution history</h3>
         <div className="activity-grid" aria-hidden="true">
@@ -46,15 +40,7 @@ export default async function Activity() {
           <a href={profile} target="_blank" rel="noreferrer">See my GitHub ↗</a>
         </small>
 
-        <ul id="skills" aria-label="Technical skills" className="mt-5 flex scroll-mt-24 flex-wrap gap-2 border-t border-[var(--line)] pt-4">
-          {stack.map(tech => (
-            <li key={tech} className="rounded-xl border border-[var(--line)] bg-[var(--field)] px-2.5 py-1 text-xs font-bold">
-              {tech}
-            </li>
-          ))}
-        </ul>
-        <h3 className="mt-8">Selected repositories</h3>
-        <Repositories />
+
       </div>
     </section>
   );

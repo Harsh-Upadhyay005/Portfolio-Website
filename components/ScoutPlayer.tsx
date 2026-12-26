@@ -101,7 +101,7 @@ export default function ScoutPlayer({ tracks, open, setOpen, setListening, ancho
   const warning = error && <small role="alert">Couldn’t play this file. Try another track.</small>;
 
   return (<>
-    <section ref={panel} hidden={!open} id="scout-player" aria-label="Scout’s playlist" data-html2canvas-ignore="true">
+    <section ref={panel} hidden={!open} id="scout-player" aria-label="Eren’s playlist" data-html2canvas-ignore="true">
       <audio ref={audio} onPlaying={() => playback(true)} onPause={() => playback(false)}
         onError={() => { playback(false); setError(true); }}
         onTimeUpdate={e => setPosition(e.currentTarget.currentTime)}
@@ -109,7 +109,7 @@ export default function ScoutPlayer({ tracks, open, setOpen, setListening, ancho
         onEnded={() => skip(1)} />
       <header data-playing={playing}>
         <span aria-hidden="true"><i/><i/><i/></span>
-        {playing ? "Scout is humming" : "Scout's playlist"}
+        {playing ? "Eren is humming" : "Eren's playlist"}
       </header>
       <strong title={current?.title}>{current?.title || "No tracks yet"}</strong>
       <small>{[current?.artist, current?.album].filter(Boolean).join(" \u00b7 ") || "On rotation"}</small>
@@ -122,7 +122,7 @@ export default function ScoutPlayer({ tracks, open, setOpen, setListening, ancho
         <div key={current?.url} className="record-art" data-album={current?.album}>
           {current?.cover ? <Image unoptimized src={current.cover} width={300} height={300} alt="Album cover"/> :
             <div className="score-cover" aria-hidden="true">
-              <span>{current?.artist || "Scout’s playlist"}</span>
+              <span>{current?.artist || "Eren’s playlist"}</span>
               <b>{current?.album || <Music2 size={34}/>}</b>
             </div>}
         </div>
