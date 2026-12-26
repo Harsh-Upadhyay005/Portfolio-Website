@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import BlogClient from "./BlogClient";
 
 export const metadata: Metadata = {
-  title: "Blog & Engineering Articles | Harsh Upadhyay",
+  title: "Reading Journal | Harsh Upadhyay",
   description:
-    "Technical articles and deep dives into WebRTC real-time systems, scalable multi-tenant architecture, 3D web animations, and production data science pipelines by Harsh Upadhyay.",
+    "Personal essays on attention, learning and building software with AI.",
 };
 
-export default function BlogPage() {
-  return <BlogClient />;
+export default async function BlogPage({ searchParams }: {
+  searchParams: Promise<{ post?: string }>;
+}) {
+  const { post } = await searchParams;
+  return <BlogClient key={post} slug={post} />;
 }

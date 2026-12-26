@@ -168,12 +168,12 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
     <div className={`relative w-full overflow-hidden select-none py-2 ${className}`}>
       {/* Top Layout Switcher Controls */}
       <div className="relative z-20 max-w-3xl mx-auto px-3 sm:px-4 mb-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 flex-wrap">
-        <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-zinc-900/80 dark:bg-zinc-900/90 border border-zinc-800/80 backdrop-blur-md shadow-sm text-xs font-semibold w-full sm:w-auto">
+        <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-[#FBF8F1]/90 dark:bg-[#35373B]/90 border border-[#DED5C5] dark:border-[#494B52] backdrop-blur-md shadow-sm text-xs font-semibold w-full sm:w-auto">
           <button
             onClick={() => setLayoutMode("gallery")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${layoutMode === "gallery"
-              ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
-              : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
+              ? "bg-[#4B4E54] text-[#F7F2E9] dark:bg-[#F4EFE6] dark:text-[#2C2D30] shadow-sm"
+              : "text-[#63676E] hover:text-[#43464B] hover:bg-[#EFE8DA] dark:text-[#D3CBBF] dark:hover:text-[#F4EFE6] dark:hover:bg-[#3E4045]"
               }`}
           >
             <Grid size={14} />
@@ -183,8 +183,8 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
           <button
             onClick={() => setLayoutMode("flat")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${layoutMode === "flat"
-              ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
-              : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
+              ? "bg-[#4B4E54] text-[#F7F2E9] dark:bg-[#F4EFE6] dark:text-[#2C2D30] shadow-sm"
+              : "text-[#63676E] hover:text-[#43464B] hover:bg-[#EFE8DA] dark:text-[#D3CBBF] dark:hover:text-[#F4EFE6] dark:hover:bg-[#3E4045]"
               }`}
           >
             <Circle size={14} />
@@ -197,8 +197,8 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
             <button
               onClick={() => setAutoRotate(!autoRotate)}
               className={`p-1.5 rounded-lg border transition-all text-xs flex items-center gap-1 font-medium ${autoRotate
-                ? "bg-orange-500/10 border-orange-500/30 text-orange-400 hover:bg-orange-500/20"
-                : "bg-zinc-900/80 border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
+                ? "bg-[#EFE8DA] border-[#C9BFA9] text-[#43464B] dark:bg-[#3E4045] dark:border-[#6A6C73] dark:text-[#F4EFE6]"
+                : "bg-[#FBF8F1]/90 dark:bg-[#35373B]/90 border-[#DED5C5] dark:border-[#494B52] text-[#63676E] dark:text-[#D3CBBF] hover:text-[#43464B] dark:hover:text-[#F4EFE6]"
                 }`}
               title={autoRotate ? "Pause Spin" : "Play Spin"}
             >
@@ -208,7 +208,7 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
 
             <button
               onClick={handleResetView}
-              className="p-1.5 rounded-lg bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-all text-xs"
+              className="p-1.5 rounded-lg bg-[#FBF8F1]/90 dark:bg-[#35373B]/90 border border-[#DED5C5] dark:border-[#494B52] text-[#63676E] dark:text-[#D3CBBF] hover:text-[#43464B] dark:hover:text-[#F4EFE6] transition-all text-xs"
               title="Reset View"
             >
               <RotateCcw size={13} />
@@ -217,8 +217,8 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
             <button
               onClick={() => setShowControls(!showControls)}
               className={`p-1.5 rounded-lg border transition-all text-xs flex items-center gap-1 font-medium ${showControls
-                ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
-                : "bg-zinc-900/80 border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
+                ? "bg-[#EFE8DA] border-[#C9BFA9] text-[#43464B] dark:bg-[#3E4045] dark:border-[#6A6C73] dark:text-[#F4EFE6]"
+                : "bg-[#FBF8F1]/90 dark:bg-[#35373B]/90 border-[#DED5C5] dark:border-[#494B52] text-[#63676E] dark:text-[#D3CBBF] hover:text-[#43464B] dark:hover:text-[#F4EFE6]"
                 }`}
               title="Adjust Settings"
             >
@@ -231,11 +231,11 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
 
       {layoutMode === "flat" && showControls && (
         <div className="relative z-30 max-w-xl mx-auto px-4 mb-5">
-          <div className="p-3.5 rounded-xl bg-zinc-900/95 border border-zinc-800 backdrop-blur-xl shadow-xl text-xs grid grid-cols-1 sm:grid-cols-3 gap-3 text-zinc-300">
+          <div className="p-3.5 rounded-xl bg-[#FBF8F1]/95 dark:bg-[#35373B]/95 border border-[#DED5C5] dark:border-[#494B52] backdrop-blur-xl shadow-xl text-xs grid grid-cols-1 sm:grid-cols-3 gap-3 text-[#4B4E54] dark:text-[#EAE2D4]">
             <div className="flex flex-col gap-1">
               <div className="flex justify-between font-medium">
                 <span>Card Width</span>
-                <span className="text-orange-400">{cardWidth}px</span>
+                <span className="text-[#43464B] dark:text-[#F4EFE6]">{cardWidth}px</span>
               </div>
               <input
                 type="range"
@@ -244,14 +244,14 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
                 step="10"
                 value={cardWidth}
                 onChange={(e) => setCardWidth(Number(e.target.value))}
-                className="accent-orange-500 cursor-pointer h-1 bg-zinc-800 rounded-lg"
+                className="accent-[#4B4E54] dark:accent-[#F4EFE6] cursor-pointer h-1 bg-[#E5DCCB] dark:bg-[#2C2D30] rounded-lg"
               />
             </div>
 
             <div className="flex flex-col gap-1">
               <div className="flex justify-between font-medium">
                 <span>3D Radius</span>
-                <span className="text-orange-400">{orbitRadius}px</span>
+                <span className="text-[#43464B] dark:text-[#F4EFE6]">{orbitRadius}px</span>
               </div>
               <input
                 type="range"
@@ -260,14 +260,14 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
                 step="15"
                 value={orbitRadius}
                 onChange={(e) => setOrbitRadius(Number(e.target.value))}
-                className="accent-orange-500 cursor-pointer h-1 bg-zinc-800 rounded-lg"
+                className="accent-[#4B4E54] dark:accent-[#F4EFE6] cursor-pointer h-1 bg-[#E5DCCB] dark:bg-[#2C2D30] rounded-lg"
               />
             </div>
 
             <div className="flex flex-col gap-1">
               <div className="flex justify-between font-medium">
                 <span>Speed</span>
-                <span className="text-orange-400">{rotationSpeed.toFixed(2)}x</span>
+                <span className="text-[#43464B] dark:text-[#F4EFE6]">{rotationSpeed.toFixed(2)}x</span>
               </div>
               <input
                 type="range"
@@ -276,7 +276,7 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
                 step="0.05"
                 value={rotationSpeed}
                 onChange={(e) => setRotationSpeed(Number(e.target.value))}
-                className="accent-orange-500 cursor-pointer h-1 bg-zinc-800 rounded-lg"
+                className="accent-[#4B4E54] dark:accent-[#F4EFE6] cursor-pointer h-1 bg-[#E5DCCB] dark:bg-[#2C2D30] rounded-lg"
               />
             </div>
           </div>
@@ -285,8 +285,8 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
 
       {layoutMode === "flat" && (
         <div className="relative z-20 hidden sm:flex justify-center mb-3 pointer-events-none">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-zinc-900/60 border border-zinc-800 text-[10px] text-zinc-400 backdrop-blur-sm">
-            <MoveHorizontal size={12} className="text-orange-400 animate-pulse" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FBF8F1]/80 dark:bg-[#35373B]/80 border border-[#DED5C5] dark:border-[#494B52] text-[10px] text-[#63676E] dark:text-[#D3CBBF] backdrop-blur-sm">
+            <MoveHorizontal size={12} className="text-[#43464B] dark:text-[#F4EFE6] animate-pulse" />
             <span>Drag horizontally or scroll wheel to rotate 3D arc</span>
           </div>
         </div>
@@ -300,11 +300,11 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
             <div
               key={idx}
               onClick={() => setSelectedProject(project)}
-              className="group cursor-pointer rounded-2xl bg-zinc-900/80 dark:bg-zinc-900/90 border border-zinc-800/80 hover:border-orange-500/50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/5 flex flex-col justify-between"
+              className="group cursor-pointer rounded-2xl bg-[#FBF8F1]/90 dark:bg-[#35373B]/90 border border-[#E0D7C6] dark:border-[#47494F] hover:border-[#63676E] dark:hover:border-[#D3CBBF]/60 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between"
             >
               <div>
                 {/* Sleeker, slightly lower aspect ratio image container */}
-                <div className="relative w-full h-40 sm:h-44 rounded-xl overflow-hidden mb-3 bg-zinc-950">
+                <div className="relative w-full h-40 sm:h-44 rounded-xl overflow-hidden mb-3 bg-[#EFE8DA] dark:bg-[#27282B]">
                   <Image
                     src={project.image}
                     alt={project.title}
@@ -312,34 +312,34 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   {project.featured && (
-                    <div className="absolute top-2.5 left-2.5 bg-orange-500/90 text-white text-[9px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-md uppercase tracking-wider">
+                    <div className="absolute top-2.5 left-2.5 bg-[#4B4E54]/90 text-[#F7F2E9] dark:bg-[#F4EFE6]/90 dark:text-[#2C2D30] text-[9px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-md uppercase tracking-wider">
                       <Sparkles size={10} /> Featured
                     </div>
                   )}
                 </div>
 
-                <h3 className="text-base sm:text-lg font-bold text-white mb-1.5 group-hover:text-orange-400 transition-colors line-clamp-1">
+                <h3 className="text-base sm:text-lg font-bold text-[#43464B] dark:text-[#F4EFE6] mb-1.5 group-hover:text-[#2C2D30] dark:group-hover:text-white transition-colors line-clamp-1">
                   {project.title}
                 </h3>
 
-                <p className="text-xs text-zinc-400 leading-relaxed mb-3 line-clamp-2">
+                <p className="text-xs text-[#63676E] dark:text-[#D3CBBF] leading-relaxed mb-3 line-clamp-2">
                   {project.description}
                 </p>
               </div>
 
-              <div className="pt-2.5 border-t border-zinc-800/60 flex items-center justify-between gap-2">
+              <div className="pt-2.5 border-t border-[#E5DCCB] dark:border-[#47494F] flex items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1">
                   {project.tags.slice(0, 4).map((tag, tIdx) => (
                     <span
                       key={tIdx}
-                      className="text-[9px] px-2 py-0.5 font-medium rounded-md bg-zinc-800/80 text-zinc-300 border border-zinc-700/50"
+                      className="text-[9px] px-2 py-0.5 font-medium rounded-md bg-[#EFE8DA] dark:bg-[#42444A] text-[#4B4E54] dark:text-[#EFE8DC] border border-[#DDD4C3] dark:border-[#52545B]"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
 
-                <span className="text-[11px] font-bold text-orange-400 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 whitespace-nowrap">
+                <span className="text-[11px] font-bold text-[#43464B] dark:text-[#F4EFE6] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 whitespace-nowrap">
                   Details <ChevronRight size={13} />
                 </span>
               </div>
@@ -391,10 +391,10 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
                   }}
                 >
                   <div
-                    className="relative w-full h-full rounded-2xl p-3.5 bg-zinc-900/90 dark:bg-zinc-950/95 border border-zinc-800 backdrop-blur-xl shadow-xl flex flex-col justify-between overflow-hidden transition-all duration-300 group-hover:scale-105 group-hover:border-orange-500/60"
+                    className="relative w-full h-full rounded-2xl p-3.5 bg-[#FBF8F1]/95 dark:bg-[#35373B]/95 border border-[#DED5C5] dark:border-[#494B52] backdrop-blur-xl shadow-xl flex flex-col justify-between overflow-hidden transition-all duration-300 group-hover:scale-105 group-hover:border-[#63676E] dark:group-hover:border-[#D3CBBF]"
                     style={{ opacity }}
                   >
-                    <div className="relative w-full h-36 rounded-xl overflow-hidden bg-zinc-950 mb-2.5">
+                    <div className="relative w-full h-36 rounded-xl overflow-hidden bg-[#EFE8DA] dark:bg-[#27282B] mb-2.5">
                       <Image
                         src={project.image}
                         alt={project.title}
@@ -402,7 +402,7 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
                         className="object-cover transition-transform duration-700 group-hover:scale-110"
                       />
                       {project.featured && (
-                        <div className="absolute top-2 left-2 bg-orange-500 text-white text-[9px] font-bold uppercase px-2 py-0.5 rounded-full shadow flex items-center gap-1">
+                        <div className="absolute top-2 left-2 bg-[#4B4E54] text-[#F7F2E9] dark:bg-[#F4EFE6] dark:text-[#2C2D30] text-[9px] font-bold uppercase px-2 py-0.5 rounded-full shadow flex items-center gap-1">
                           <Sparkles size={10} /> Featured
                         </div>
                       )}
@@ -410,26 +410,26 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
 
                     <div className="flex flex-col flex-grow justify-between">
                       <div>
-                        <h3 className="text-sm font-bold text-white mb-1 line-clamp-1 group-hover:text-orange-400 transition-colors">
+                        <h3 className="text-sm font-bold text-[#43464B] dark:text-[#F4EFE6] mb-1 line-clamp-1 group-hover:text-[#2C2D30] dark:group-hover:text-white transition-colors">
                           {project.title}
                         </h3>
-                        <p className="text-[11px] text-zinc-400 line-clamp-2 leading-relaxed mb-2">
+                        <p className="text-[11px] text-[#63676E] dark:text-[#D3CBBF] line-clamp-2 leading-relaxed mb-2">
                           {project.description}
                         </p>
                       </div>
 
-                      <div className="pt-2 border-t border-zinc-800 flex items-center justify-between gap-1.5">
+                      <div className="pt-2 border-t border-[#E5DCCB] dark:border-[#47494F] flex items-center justify-between gap-1.5">
                         <div className="flex flex-wrap gap-1">
                           {project.tags.slice(0, 3).map((tag, tIdx) => (
                             <span
                               key={tIdx}
-                              className="text-[9px] px-1.5 py-0.5 font-medium rounded bg-zinc-800 text-zinc-300 border border-zinc-700/50"
+                              className="text-[9px] px-1.5 py-0.5 font-medium rounded bg-[#EFE8DA] dark:bg-[#42444A] text-[#4B4E54] dark:text-[#EFE8DC] border border-[#DDD4C3] dark:border-[#52545B]"
                             >
                               {tag}
                             </span>
                           ))}
                         </div>
-                        <span className="text-[10px] font-bold text-orange-400 flex items-center gap-0.5">
+                        <span className="text-[10px] font-bold text-[#43464B] dark:text-[#F4EFE6] flex items-center gap-0.5">
                           Details <ChevronRight size={11} />
                         </span>
                       </div>
@@ -445,15 +445,15 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
       {/* Project Detail Modal */}
       {selectedProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-[calc(100vw-2rem)] sm:max-w-xl bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+          <div className="relative w-full max-w-[calc(100vw-2rem)] sm:max-w-xl bg-[#F5F0E6] dark:bg-[#2C2D30] border border-[#DED5C5] dark:border-[#494B52] rounded-2xl p-5 sm:p-6 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setSelectedProject(null)}
-              className="absolute top-4 right-4 p-1.5 rounded-full bg-zinc-800/80 text-zinc-400 hover:text-white hover:bg-zinc-700 transition-all z-10"
+              className="absolute top-4 right-4 p-1.5 rounded-full bg-[#EFE8DA] dark:bg-[#3E4045] text-[#565A61] dark:text-[#D3CBBF] hover:text-[#43464B] dark:hover:text-[#F4EFE6] hover:bg-[#E4DAC7] dark:hover:bg-[#4B4E54] transition-all z-10"
             >
               <X size={16} />
             </button>
 
-            <div className="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden mb-5 bg-zinc-950">
+            <div className="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden mb-5 bg-[#EFE8DA] dark:bg-[#252629]">
               <Image
                 src={selectedProject.image}
                 alt={selectedProject.title}
@@ -464,26 +464,26 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
 
             <div>
               {selectedProject.featured && (
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-orange-400 mb-2">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#63676E] dark:text-[#D3CBBF] mb-2">
                   <Sparkles size={13} /> Featured Project
                 </span>
               )}
-              <h2 className="text-xl sm:text-2xl font-bold text-white mb-3">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#43464B] dark:text-[#F4EFE6] mb-3">
                 {selectedProject.title}
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-5">
+              <p className="text-xs sm:text-sm text-[#63676E] dark:text-[#D3CBBF] leading-relaxed mb-5">
                 {selectedProject.description}
               </p>
 
               <div className="mb-6">
-                <h4 className="text-[11px] uppercase font-bold tracking-wider text-zinc-500 mb-2">
+                <h4 className="text-[11px] uppercase font-bold tracking-wider text-[#6D7178] dark:text-[#CFC6B8] mb-2">
                   Technologies Used
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedProject.tags.map((tag, idx) => (
                     <span
                       key={idx}
-                      className="px-2.5 py-1 text-xs font-medium rounded-md bg-zinc-800 text-zinc-200 border border-zinc-700"
+                      className="px-2.5 py-1 text-xs font-medium rounded-md bg-[#EFE8DA] dark:bg-[#3E4045] text-[#4B4E54] dark:text-[#EFE8DC] border border-[#DDD4C3] dark:border-[#4E5057]"
                     >
                       {tag}
                     </span>
@@ -491,12 +491,12 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3 border-t border-zinc-800">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3 border-t border-[#DED5C5] dark:border-[#45474D]">
                 <a
                   href={selectedProject.live}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg font-bold text-xs bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md hover:shadow-orange-500/20 transition-all hover:scale-[1.01]"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg font-bold text-xs bg-[#4B4E54] hover:bg-[#383B40] text-[#F7F2E9] dark:bg-[#F4EFE6] dark:hover:bg-[#E4DAC7] dark:text-[#2C2D30] shadow-md transition-all hover:scale-[1.01]"
                 >
                   <ExternalLink size={15} /> Live Demo
                 </a>
@@ -504,7 +504,7 @@ export default function Gallery3DRing({ items, className = "" }: Gallery3DRingPr
                   href={selectedProject.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg font-bold text-xs bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 transition-all"
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg font-bold text-xs bg-[#EFE8DA] hover:bg-[#E4DAC7] dark:bg-[#3E4045] dark:hover:bg-[#4B4E54] text-[#43464B] dark:text-[#F4EFE6] border border-[#DDD4C3] dark:border-[#52545B] transition-all"
                 >
                   <Github size={15} /> Source Code
                 </a>

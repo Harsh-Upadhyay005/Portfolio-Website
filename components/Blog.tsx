@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
-import { Calendar, ArrowRight, X, Clock } from "lucide-react";
-import { blogPosts, BlogPost } from "@/lib/blog-data";
+import Link from "next/link";
+import { ArrowUpRight, Clock, X } from "lucide-react";
+import { blogPosts, type BlogPost } from "@/lib/blog-data";
 
 export default function Blog() {
   const [selectedTag, setSelectedTag] = useState<string>("All");
@@ -12,270 +12,224 @@ export default function Blog() {
 
   const tags = ["All", "AI", "Personal"];
 
-  const getTagCount = (tag: string) => {
-    if (tag === "All") return blogPosts.length;
-    return blogPosts.filter((post) => post.tags.includes(tag)).length;
-  };
-
-  const filteredPosts = blogPosts.filter((post) => {
-    if (selectedTag === "All") return true;
-    return post.tags.includes(selectedTag);
-  });
+  const filteredPosts = blogPosts.filter((post) =>
+    selectedTag === "All" ? true : post.tags.includes(selectedTag),
+  );
 
   return (
-    <section
-      id="blog"
-      className="py-16 sm:py-24 bg-[#faf9f6]/90 dark:bg-zinc-950 transition-colors relative"
-    >
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Header matching reference design */}
-        <div className="mb-8 sm:mb-10">
-          <h2 className="text-4xl sm:text-5xl font-serif font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
-            Blogs
-          </h2>
-          <p className="text-zinc-500 dark:text-zinc-400 text-sm sm:text-base mt-2 font-normal">
-            Because I like to write.
-          </p>
+    <section id="blog" className="shell pt-4">
+      <div className="rounded-[2.25rem] bg-[var(--card)] border border-[var(--line)] p-6 sm:p-9">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-[clamp(1.5rem,2.6vw,2rem)] font-extrabold leading-tight text-[var(--ink)]">
+              Writing
+            </h2>
+            <p className="mt-1 text-sm sm:text-base text-[var(--soft)]">
+              Notes on engineering, AI and building things.
+            </p>
+          </div>
 
-          {/* Filter Pills with Badge Counts */}
-          <div className="flex items-center gap-2.5 mt-6">
-            {tags.map((tag) => {
-              const isActive = selectedTag === tag;
-              const count = getTagCount(tag);
-              return (
-                <button
-                  key={tag}
-                  onClick={() => setSelectedTag(tag)}
-                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer ${isActive
-                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm"
-                    : "bg-white/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/90 dark:border-zinc-800"
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex rounded-2xl bg-[var(--field)] p-1">
+              {tags.map((tag) => {
+                const active = selectedTag === tag;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setSelectedTag(tag)}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[var(--card)] text-[var(--ink)] shadow-xs"
+                        : "text-[var(--soft)] hover:text-[var(--ink)]"
                     }`}
-                >
-                  <span>{tag}</span>
-                  <span
-                    className={`text-[11px] px-1.5 py-0.2 rounded-full font-semibold ${isActive
-                      ? "bg-zinc-800 text-zinc-200 dark:bg-zinc-200 dark:text-zinc-800"
-                      : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-                      }`}
                   >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+
+            <Link href="/blog" className="btn btn-field out h-9 px-3.5 text-xs sm:text-sm">
+              All posts
+              <ArrowUpRight size={14} />
+            </Link>
           </div>
         </div>
 
-        {/* Blog Posts List with Eye-Comfort Dashed Card Layout */}
-        <div className="space-y-6">
-          {filteredPosts.map((post) => (
-            <motion.div
+        <ul className="mt-6 flex flex-col gap-4">
+          {filteredPosts.map((post, idx) => (
+            <li
               key={post.id}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3 }}
-              className="group relative bg-white/70 dark:bg-zinc-900/50 backdrop-blur-sm border border-dashed border-zinc-300/90 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700 rounded-2xl sm:rounded-3xl p-5 sm:p-6 transition-all duration-200 shadow-xs"
+              className={`flex flex-wrap items-center gap-4 ${
+                idx > 0 ? "pt-4 border-t border-[var(--line)]" : ""
+              }`}
             >
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-7">
-                {/* Image Container with Eye-Comfort Grid Framing */}
-                <div className="relative w-full sm:w-[280px] md:w-[320px] shrink-0 h-[180px] sm:h-[190px] rounded-xl overflow-hidden bg-[#f5f4ef] dark:bg-zinc-950/60 border border-zinc-200/60 dark:border-zinc-800/80 flex items-center justify-center p-2">
-                  <Image
-                    src={post.coverImage}
-                    alt={post.title}
-                    fill
-                    className="object-contain p-1 group-hover:scale-[1.02] transition-transform duration-300"
-                    sizes="(max-width: 640px) 100vw, 320px"
-                    priority
-                  />
-                </div>
-
-                {/* Text Content */}
-                <div className="flex-1 flex flex-col justify-between w-full h-full">
-                  <div>
-                    <h3
-                      onClick={() => setActivePost(post)}
-                      className="font-serif sm:font-sans text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 leading-snug cursor-pointer group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors"
-                    >
-                      {post.title}
-                    </h3>
-
-                    <p className="text-zinc-600 dark:text-zinc-400 text-xs sm:text-sm mt-2.5 mb-4 leading-relaxed line-clamp-2 sm:line-clamp-3">
-                      {post.subtitle}
-                    </p>
-                  </div>
-
-                  <div>
-                    {/* Tags & Date */}
-                    <div className="flex flex-wrap items-center gap-2 mb-4 text-xs">
-                      {post.tags.map((tag) => {
-                        const isAI = tag === "AI";
-                        return (
-                          <span
-                            key={tag}
-                            className={`px-2.5 py-0.5 rounded-md font-medium text-[11px] border ${isAI
-                              ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200/70 dark:border-rose-900/50"
-                              : "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200/70 dark:border-purple-900/50"
-                              }`}
-                          >
-                            {tag}
-                          </span>
-                        );
-                      })}
-
-                      <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 text-xs ml-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        <span>{post.date}</span>
-                      </div>
-                    </div>
-
-                    {/* Read Now Button */}
-                    <button
-                      onClick={() => setActivePost(post)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/60 transition-all cursor-pointer"
-                    >
-                      <span>Read Now</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* Eye-Comfort Full Story Reading Modal */}
-      <AnimatePresence>
-        {activePost && (
-          <div
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
-            onClick={() => setActivePost(null)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98, y: 15 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl max-h-[92vh] bg-[#faf9f6] dark:bg-zinc-900 rounded-2xl sm:rounded-3xl shadow-2xl border border-zinc-200 dark:border-zinc-800 overflow-y-auto flex flex-col"
-            >
-              {/* Sticky Top Bar */}
-              <div className="sticky top-0 z-20 bg-[#faf9f6]/95 dark:bg-zinc-900/95 backdrop-blur-md px-6 py-4 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  {activePost.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-xs px-2.5 py-0.5 rounded-md font-medium bg-zinc-200/70 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400 ml-2">
-                    {activePost.date} • {activePost.readTime}
-                  </span>
-                </div>
-
-                <button
-                  onClick={() => setActivePost(null)}
-                  className="p-1.5 rounded-full hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer"
-                  aria-label="Close modal"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Cover Image in Modal */}
-              <div className="relative w-full h-64 sm:h-80 bg-[#f5f4ef] dark:bg-zinc-950 p-4 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center">
+              <div className="relative size-14 sm:size-16 overflow-hidden rounded-[24%] bg-[var(--field)] border border-[var(--line)] shrink-0">
                 <Image
-                  src={activePost.coverImage}
-                  alt={activePost.title}
+                  src={post.coverImage}
+                  alt={post.title}
                   fill
-                  className="object-contain p-4"
-                  priority
+                  className="object-cover"
+                  sizes="64px"
                 />
               </div>
 
-              {/* Article Content */}
-              <div className="p-6 sm:p-10 max-w-2xl mx-auto space-y-5 text-zinc-800 dark:text-zinc-200">
-                <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight">
-                  {activePost.title}
-                </h1>
-
-                <p className="text-zinc-600 dark:text-zinc-400 text-base sm:text-lg font-medium italic border-l-3 border-orange-500 pl-4 py-1">
-                  {activePost.subtitle}
-                </p>
-
-                <div className="pt-4 space-y-4 text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 font-normal">
-                  {activePost.content.map((block, idx) => {
-                    // Check if block is a heading
-                    if (block.startsWith("### ")) {
-                      return (
-                        <h3
-                          key={idx}
-                          className="font-serif sm:font-sans text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100 pt-3 pb-1"
-                        >
-                          {block.replace("### ", "")}
-                        </h3>
-                      );
-                    }
-
-                    // Render bullet points or regular paragraph
-                    const lines = block.split("\n");
-                    if (lines.length > 1 && lines[0].startsWith("• ")) {
-                      return (
-                        <ul key={idx} className="space-y-1.5 pl-2 list-none">
-                          {lines.map((line, lIdx) => (
-                            <li
-                              key={lIdx}
-                              className="text-zinc-700 dark:text-zinc-300 flex items-start gap-2"
-                            >
-                              <span className="text-orange-500 mt-1.5">•</span>
-                              <span
-                                dangerouslySetInnerHTML={{
-                                  __html: line
-                                    .replace("• ", "")
-                                    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>"),
-                                }}
-                              />
-                            </li>
-                          ))}
-                        </ul>
-                      );
-                    }
-
-                    return (
-                      <p
-                        key={idx}
-                        className="leading-relaxed"
-                        dangerouslySetInnerHTML={{
-                          __html: block
-                            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-                            .replace(/\*(.*?)\*/g, "<em>$1</em>"),
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-
-                {/* Article Footer */}
-                <div className="pt-8 mt-8 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs text-zinc-500">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Finished reading</span>
-                  </div>
-
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
-                    onClick={() => setActivePost(null)}
-                    className="px-5 py-2 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                    type="button"
+                    onClick={() => setActivePost(post)}
+                    className="text-left text-base sm:text-lg font-extrabold leading-snug text-[var(--ink)] hover:text-[var(--soft)] transition-colors cursor-pointer"
                   >
-                    Close Story
+                    {post.title}
                   </button>
+                  {post.tags.map((t) => (
+                    <span
+                      key={t}
+                      className="rounded-lg bg-[var(--field)] px-2 py-0.5 text-[11px] font-bold text-[var(--soft)]"
+                    >
+                      {t}
+                    </span>
+                  ))}
                 </div>
+                <p className="mt-0.5 text-xs sm:text-sm text-[var(--soft)] line-clamp-1">
+                  {post.date} · {post.readTime} · {post.subtitle}
+                </p>
               </div>
-            </motion.div>
+
+              <button
+                type="button"
+                onClick={() => setActivePost(post)}
+                className="btn btn-field out h-10 text-xs sm:text-sm max-sm:w-full"
+              >
+                Read
+                <ArrowUpRight size={14} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Article Reader Modal */}
+      {activePost && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          onClick={() => setActivePost(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl max-h-[92vh] bg-[var(--card)] rounded-[2rem] shadow-2xl border border-[var(--line)] overflow-y-auto flex flex-col"
+          >
+            <div className="sticky top-0 z-20 bg-[var(--card)]/95 backdrop-blur-md px-6 py-4 border-b border-[var(--line)] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {activePost.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-xs px-2.5 py-0.5 rounded-lg font-bold bg-[var(--field)] text-[var(--ink)]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+                <span className="text-xs text-[var(--soft)] ml-2">
+                  {activePost.date} • {activePost.readTime}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActivePost(null)}
+                className="grid size-8 place-items-center rounded-full bg-[var(--field)] hover:bg-[var(--field-hover)] text-[var(--ink)] transition-colors cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="relative w-full h-60 sm:h-76 bg-[var(--field)] p-4 border-b border-[var(--line)] flex items-center justify-center">
+              <Image
+                src={activePost.coverImage}
+                alt={activePost.title}
+                fill
+                className="object-contain p-4"
+                priority
+              />
+            </div>
+
+            <div className="p-6 sm:p-10 max-w-2xl mx-auto space-y-5 text-[var(--ink)]">
+              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                {activePost.title}
+              </h3>
+
+              <p className="text-[var(--soft)] text-base sm:text-lg font-medium italic border-l-3 border-[var(--ink)] pl-4 py-1">
+                {activePost.subtitle}
+              </p>
+
+              <div className="pt-2 space-y-4 text-sm sm:text-base leading-relaxed text-[var(--soft)]">
+                {activePost.content.map((block, idx) => {
+                  if (block.startsWith("### ")) {
+                    return (
+                      <h4
+                        key={idx}
+                        className="text-lg sm:text-xl font-extrabold text-[var(--ink)] pt-3 pb-1"
+                      >
+                        {block.replace("### ", "")}
+                      </h4>
+                    );
+                  }
+
+                  const lines = block.split("\n");
+                  if (lines.length > 1 && lines[0].startsWith("• ")) {
+                    return (
+                      <ul key={idx} className="space-y-1.5 pl-2 list-none">
+                        {lines.map((line, lIdx) => (
+                          <li key={lIdx} className="flex items-start gap-2">
+                            <span className="text-[var(--ink)] mt-0.5 font-bold">•</span>
+                            <span
+                              dangerouslySetInnerHTML={{
+                                __html: line
+                                  .replace("• ", "")
+                                  .replace(/\*\*(.*?)\*\*/g, "<strong style='color:var(--ink)'>$1</strong>"),
+                              }}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  }
+
+                  return (
+                    <p
+                      key={idx}
+                      className="leading-relaxed"
+                      dangerouslySetInnerHTML={{
+                        __html: block
+                          .replace(/\*\*(.*?)\*\*/g, "<strong style='color:var(--ink)'>$1</strong>")
+                          .replace(/\*(.*?)\*/g, "<em>$1</em>"),
+                      }}
+                    />
+                  );
+                })}
+              </div>
+
+              <div className="pt-6 mt-6 border-t border-[var(--line)] flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs text-[var(--soft)] font-semibold">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>Finished reading</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActivePost(null)}
+                  className="btn btn-ink h-10 px-5 text-xs font-bold"
+                >
+                  Close story
+                </button>
+              </div>
+            </div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </section>
   );
 }
