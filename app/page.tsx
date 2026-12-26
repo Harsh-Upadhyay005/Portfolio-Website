@@ -1,25 +1,48 @@
-import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import About from "@/components/About";
-import Skills from "@/components/Skills";
-import Blog from "@/components/Blog";
-import Hackathons from "@/components/Hackathons";
-import Projects from "@/components/Projects";
-import Footer from "@/components/Footer";
+import Projects from "@/components/Showcase";
+import "./portfolio.css";
+import ReadingJournal from "@/components/ReadingJournal";
+import TechnicalSkills from "@/components/TechnicalSkills";
+import { SectionMenu, Album, Contact } from "@/components/PortfolioPanels";
+import Image from "next/image";
+import { ArrowUpRight, ArrowUp, BookOpen, MapPin } from "lucide-react";
+import "./profile.css";
+import "./journal.css";
+import ToastOutput from "@/components/ToastOutput";
 import { Analytics } from "@vercel/analytics/next";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gray-50 dark:bg-zinc-900 transition-colors">
-      <Navbar />
+    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       <Hero />
-      <About />
-      <Skills />
-      <Blog />
-      <Hackathons />
-      <Projects />
-      <Footer />
+      <main className="portfolio-main profile">
+        <SectionMenu />
+        <section id="about" aria-labelledby="about-title">
+          <figure className="about-photo">
+            <Image src="/BharatMandapam.jpeg" alt="Harsh at Bharat Mandapam" width={540} height={640} sizes="(max-width: 720px) 210px, 310px" />
+            <figcaption><MapPin size={14}/> Bharat Mandapam, New Delhi</figcaption>
+          </figure>
+          <div className="about-story">
+            <h2 id="about-title">About me</h2>
+            <p className="about-lead">I like figuring out where people get stuck.</p>
+            <p>I’m Harsh, a full-stack developer studying computer science and data science in Ghaziabad.</p>
+            <p>When a complaint moves between offices, who’s taking care of it? I built <a href="#app0">BharatSetu</a> to make that easy to check. With <a href="#app1">WebMeet</a>, I wanted joining a call to be as simple as opening a link.</p>
+            <p>When I’m away from code, I read and write about how we learn, pay attention, and use technology.</p>
+            <div className="about-links">
+              <a className="pill" href="#skills">Explore my skills <ArrowUpRight size={16}/></a>
+              <a href="#blog"><BookOpen size={17}/> Reading journal</a>
+            </div>
+          </div>
+        </section>
+        <TechnicalSkills />
+        <Album />
+        <Projects />
+        <ReadingJournal />
+        <Contact />
+        <footer><span>© {new Date().getFullYear()} Harsh Upadhyay</span><a href="#top">Back to top <ArrowUp size={16}/></a></footer>
+      </main>
+      <ToastOutput />
       <Analytics />
-    </main>
+    </div>
   );
 }

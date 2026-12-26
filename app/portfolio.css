@@ -213,10 +213,14 @@
   will-change: transform;
 }
 #top .arc-item:is(:hover,:focus-visible) { rotate: none; z-index: 44 }
+#top .arc-item:is([data-flight="moving"], [data-flight="landed"]) {
+  position: fixed;
+  inset: 0 auto auto 0;
+}
 #top .arc-face {
   width: 100%;
   height: 100%;
-  transition: transform .32s var(--spring);
+  transition: transform .32s var(--spring), border-radius .22s;
   animation: pop-in .65s calc(var(--order) * 65ms) backwards;
 }
 #top .arc-item[data-flight="moving"] { pointer-events: none }

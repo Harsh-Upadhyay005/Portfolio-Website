@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Nunito } from "next/font/google";
 import "./globals.css";
-import CursorLayer from "@/components/CursorLayer";
 import Scout from "@/components/Scout";
 import { musicLibrary } from "@/lib/musicLibrary";
 import { MusicOutletProvider } from "@/components/MusicOutlet";
@@ -45,7 +44,6 @@ export default async function RootLayout({
         className={`${nunito.variable} ${geistMono.variable} min-h-dvh overflow-x-clip bg-[var(--bg)] text-[var(--ink)] font-sans antialiased`}
       >
         <ThemeProvider>
-          <CursorLayer />
           <MusicOutletProvider>
             {children}
             <Scout tracks={tracks} />
