@@ -25,7 +25,16 @@ export function chirp() {
   }
 }
 
+export function playPopupSound() {
+  playPop(380, 760);
+}
+
 export function playThemeSound(theme: Theme) {
+  if (theme === "light") playPop(470, 870);
+  else playPop(540, 260);
+}
+
+function playPop(from: number, to: number) {
   if (!window.AudioContext) return;
   try {
     audio ??= new AudioContext();
@@ -33,15 +42,14 @@ export function playThemeSound(theme: Theme) {
     const start = audio.currentTime;
     const click = audio.createOscillator();
     const volume = audio.createGain();
-    const light = theme === "light";
-    click.frequency.setValueAtTime(light ? 470 : 540, start);
-    click.frequency.exponentialRampToValueAtTime(light ? 870 : 260, start + .055);
+    click.frequency.setValueAtTime(from, start);
+    click.frequency.exponentialRampToValueAtTime(to, start + .055);
     volume.gain.setValueAtTime(0, start);
-    volume.gain.linearRampToValueAtTime(.075, start + .004);
-    volume.gain.exponentialRampToValueAtTime(.0001, start + .115);
+    volume.gain.linearRampToValueAtTime(.15, start + .008);
+    volume.gain.exponentialRampToValueAtTime(.0001, start + .16);
     click.connect(volume).connect(audio.destination);
     click.start(start);
-    click.stop(start + .12);
+    click.stop(start + .17);
   } catch {
     // Theme changes still work if the browser blocks audio.
   }

@@ -1,5 +1,7 @@
 "use client";
 
+import { playPopupSound } from "@/lib/themeSound";
+
 import { useEffect, useState } from "react";
 
 export function notifyToast(message: string): void {
@@ -14,6 +16,7 @@ export default function ToastOutput() {
     let timer: number | undefined;
     const onToast = (e: Event) => {
       const detail = (e as CustomEvent<string>).detail ?? "";
+      if (detail) playPopupSound();
       setMessage(detail);
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setMessage(""), 2500);

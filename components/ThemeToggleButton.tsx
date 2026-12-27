@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
-import { inkParams } from "@/lib/ink-bleed/params";
 import { useTheme } from "./ThemeProvider";
 
 gsap.registerPlugin(MorphSVGPlugin);
@@ -47,12 +46,11 @@ export default function ThemeToggleButton({ className = "" }: ThemeToggleButtonP
       return;
     }
 
-    const duration = Math.max(0.45, inkParams.duration * 0.65);
+    const duration = 0.28;
     const tl = gsap.timeline({ defaults: { duration, ease: "power2.out" } });
     tl.to(body, { morphSVG: { shape: pose.body, shapeIndex: "auto" } }, 0);
     tl.to(rays, { ...pose.rays, svgOrigin: "12 12", stagger: duration * 0.035 }, 0);
     tl.to(svg, { rotation: pose.icon, transformOrigin: "50% 50%" }, 0);
-    tl.timeScale(inkParams.timeScale);
 
     return () => {
       tl.kill();
@@ -63,7 +61,7 @@ export default function ThemeToggleButton({ className = "" }: ThemeToggleButtonP
     <button
       type="button"
       data-ink-toggle
-      onClick={(e) => toggleTheme(e)}
+      onClick={toggleTheme}
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={theme === "dark"}
       title="Toggle theme (T)"

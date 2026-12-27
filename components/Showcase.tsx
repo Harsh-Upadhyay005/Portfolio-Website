@@ -1,5 +1,7 @@
 "use client";
 
+import { playPopupSound } from "@/lib/themeSound";
+
 import { useRef } from "react";
 import { ArrowUpRight, Github, Play, X } from "lucide-react";
 import { PROJECTS } from "./Projects";
@@ -32,6 +34,7 @@ function ProjectCard({ project }: { project: (typeof PROJECTS)[number] }) {
         onClick={() => {
           stopPreview();
           dialog.current?.showModal();
+          playPopupSound();
           void player.current?.play().catch(() => {});
         }}
       >

@@ -1,5 +1,7 @@
 "use client";
 
+import { playPopupSound } from "@/lib/themeSound";
+
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
@@ -24,6 +26,11 @@ export function SectionMenu() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [clock, setClock] = useState("");
+  function openMenu() {
+    dialog.current?.showModal();
+    playPopupSound();
+    setOpen(true);
+  }
   const matches = sections.filter(([,name]) => name.toLowerCase().includes(query.trim().toLowerCase()));
   useEffect(() => {
     const format = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" });
@@ -34,7 +41,7 @@ export function SectionMenu() {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         if (dialog.current?.open) dialog.current.close();
-        else { dialog.current?.showModal(); setOpen(true); }
+        else openMenu();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -43,7 +50,7 @@ export function SectionMenu() {
   return <>
     <div className="index-bar">
       <small><MapPin size={16}/> Ghaziabad, IN · {clock}</small>
-      <button aria-haspopup="dialog" onClick={() => { dialog.current?.showModal(); setOpen(true); }}>Jump to <MenuChevrons open={open}/> <kbd>Ctrl K</kbd></button>
+      <button aria-haspopup="dialog" onClick={openMenu}>Jump to <MenuChevrons open={open}/> <kbd>Ctrl K</kbd></button>
     </div>
     <dialog className="finder" aria-label="Jump to a section" ref={dialog} onClose={() => { setQuery(""); setOpen(false); }}>
       <div><Search size={18}/><input aria-label="Search sections" placeholder="Find a section" value={query}
@@ -86,6 +93,7 @@ export function Album() {
   function show(index: number) {
     setPhoto(index);
     modal.current?.showModal();
+    playPopupSound();
   }
 
   return <section id="hackathons" aria-labelledby="album-title">

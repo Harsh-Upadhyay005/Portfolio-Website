@@ -102,14 +102,14 @@ export function useProjectDock(projects: readonly { id: string }[]) {
       });
     }
 
-    function paint() {
+    function paint(scroll: number) {
       if (!bar) return;
       bar.style.paddingLeft = `calc(var(--pad) + ${links.length * step * smooth(progress)}px)`;
       links.forEach((link, i) => {
         const t = smooth((progress - i * .032) / (1 - (links.length - 1) * .032));
         const { x, y, width } = starts[i];
         const targetX = center + (i - (links.length + controls.length - 1) / 2) * step;
-        const startY = y - Math.min(window.scrollY, height * .14);
+        const startY = y - Math.min(scroll, height * .14);
         const dx = x + (targetX - x) * t - width / 2;
         const dy = startY + (targetY - startY) * t - width / 2;
         const scale = 1 + (size / width - 1) * t;
@@ -134,7 +134,7 @@ export function useProjectDock(projects: readonly { id: string }[]) {
         const delta = Math.sign(destination - progress) * elapsed / 510;
         progress = reduced.matches || initial
           ? destination : Math.max(0, Math.min(1, progress + delta));
-        paint();
+        paint(scroll);
         measured = true;
         initial = false;
       }

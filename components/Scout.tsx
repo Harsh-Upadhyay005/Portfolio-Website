@@ -52,10 +52,10 @@ export default function Scout({ tracks }: { tracks: Track[] }) {
       scout.dataset.place = place;
     }
     function move() {
-      setOpen(false);
-      if (!frame) frame = requestAnimationFrame(position);
       if (!scout) return;
-      scout.dataset.casting = "true";
+      if (scout.getAttribute("aria-expanded") === "true") setOpen(false);
+      if (!frame) frame = requestAnimationFrame(position);
+      if (!scout.dataset.casting) scout.dataset.casting = "true";
       clearTimeout(casting);
       casting = window.setTimeout(() => {
         delete scout.dataset.casting;
