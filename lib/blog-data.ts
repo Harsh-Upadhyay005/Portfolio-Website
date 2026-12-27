@@ -1,3 +1,5 @@
+import { featuredPosts } from "./featured-posts";
+
 export interface BlogPost {
   id: string;
   slug: string;
@@ -12,6 +14,7 @@ export interface BlogPost {
 }
 
 export const blogPosts: BlogPost[] = [
+  ...featuredPosts,
   {
     id: "be-an-octopus-in-ai-era",
     slug: "be-an-octopus-in-ai-era",

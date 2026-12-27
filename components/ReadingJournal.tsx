@@ -1,9 +1,13 @@
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { blogPosts, type BlogPost } from "@/lib/blog-data";
+import { ArrowRight, CalendarDays } from "lucide-react";
+import type { BlogPost } from "@/lib/blog-data";
+import { featuredPosts } from "@/lib/featured-posts";
 import "./ReadingJournal.css";
 
-export default function ReadingJournal({ posts = blogPosts.slice(0, 2), archive = false }: {
+export default function ReadingJournal({ posts = featuredPosts, archive = false }: {
   posts?: BlogPost[];
   archive?: boolean;
 }) {
@@ -11,22 +15,35 @@ export default function ReadingJournal({ posts = blogPosts.slice(0, 2), archive 
   const Title = archive ? "h2" : "h3";
   return (
     <section id="blog" className="reading-journal" aria-labelledby="blog-title">
-      <header>
-        <Heading id="blog-title">{archive ? "Reading journal" : "Blog"}</Heading>
-        {!archive && <Link href="/blog">All essays <ArrowUpRight size={16} /></Link>}
-      </header>
+      <Heading id="blog-title">{archive ? "Reading journal" : "Blog"}</Heading>
       <ul>
         {posts.map(post => (
-          <li key={post.id}>
-            <Link className="journal-entry" href={{ pathname: "/blog", query: { post: post.slug } }} scroll={false}>
-              <span>{post.date}</span>
-              <Title>{post.title}</Title>
-              <span>{post.readTime}</span>
-              <ArrowUpRight size={20} aria-hidden />
-            </Link>
-          </li>
+            <li key={post.slug}>
+              <Link className="journal-entry" href={{ pathname: "/blog", query: { post: post.slug } }} scroll={false}
+                onPointerMove={event => {
+                  if (event.pointerType !== "mouse" || window.innerWidth < 768) return;
+                  const link = event.currentTarget;
+                  const rect = link.getBoundingClientRect();
+                  const left = Math.min(event.clientX + 28, window.innerWidth - 280);
+                  const top = Math.max(12, Math.min(event.clientY - 73, window.innerHeight - 158));
+                  link.style.setProperty("--preview-x", (left - rect.left) + "px");
+                  link.style.setProperty("--preview-y", (top - rect.top) + "px");
+                }}>
+                <Title>{post.title}</Title>
+                <p>{post.subtitle}</p>
+                <span className="journal-date">
+                  <CalendarDays size={18} aria-hidden />{post.date}
+                  <small>by Harsh Upadhyay</small>
+                </span>
+                <span className="journal-more">Read more <ArrowRight size={15} aria-hidden /></span>
+                <span className="journal-preview" aria-hidden>
+                  <Image src={post.coverImage} alt="" width={260} height={146} />
+                </span>
+              </Link>
+            </li>
         ))}
       </ul>
+      {!archive && <Link className="journal-all" href="/blog">Show all blogs <ArrowRight size={16} /></Link>}
     </section>
   );
 }
