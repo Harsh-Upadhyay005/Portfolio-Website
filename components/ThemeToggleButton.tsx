@@ -46,7 +46,7 @@ export default function ThemeToggleButton({ className = "" }: ThemeToggleButtonP
       return;
     }
 
-    const duration = 0.28;
+    const duration = 0.55;
     const tl = gsap.timeline({ defaults: { duration, ease: "power2.out" } });
     tl.to(body, { morphSVG: { shape: pose.body, shapeIndex: "auto" } }, 0);
     tl.to(rays, { ...pose.rays, svgOrigin: "12 12", stagger: duration * 0.035 }, 0);
@@ -61,7 +61,7 @@ export default function ThemeToggleButton({ className = "" }: ThemeToggleButtonP
     <button
       type="button"
       data-ink-toggle
-      onClick={toggleTheme}
+      onClick={event => toggleTheme(event.currentTarget)}
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={theme === "dark"}
       title="Toggle theme (T)"
