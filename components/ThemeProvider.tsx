@@ -60,11 +60,16 @@ let pending: { theme: Theme } | undefined;
 
 // Join adjacent midpoints with quadratic curves to keep the ink edge rounded.
 function inkPath(x: number, y: number, radius: number, phase: number) {
-  const points = Array.from({ length: 64 }, (_, i) => {
-    const angle = i * Math.PI / 32;
-    const ripple = .065 * Math.sin(5 * angle + phase)
-      + .045 * Math.cos(9 * angle - phase) + .025 * Math.sin(17 * angle + phase);
-    const r = radius * (1 + ripple);
+  const count = 160;
+  const points = Array.from({ length: count }, (_, i) => {
+    const angle = i * 2 * Math.PI / count;
+    const ripple = .09 * Math.sin(5 * angle + phase)
+      + .065 * Math.cos(9 * angle - phase)
+      + .05 * Math.sin(17 * angle + phase)
+      + .045 * Math.cos(31 * angle - phase)
+      + .035 * Math.sin(53 * angle + phase);
+    // Soften the deepest gaps at the last keyframe to clear every corner.
+    const r = radius * (1 + ripple * (phase === 3 ? .5 : 1));
     return { x: x + r * Math.cos(angle), y: y + r * Math.sin(angle) };
   });
   const mid = (i: number) => {
@@ -72,7 +77,21 @@ function inkPath(x: number, y: number, radius: number, phase: number) {
     return [(a.x + b.x) / 2, (a.y + b.y) / 2].join(" ");
   };
   const curves = points.map((p, i) => ["Q", p.x, p.y, mid(i)].join(" "));
-  return 'path("M ' + mid(points.length - 1) + " " + curves.join(" ") + ' Z")';
+  // Keep the same clockwise subpaths in every frame so droplets interpolate
+  // smoothly and merge into the main ink instead of cutting holes in it.
+  const drops = Array.from({ length: 48 }, (_, i) => {
+    const angle = i * 2.399963; // Golden angle distributes the spray.
+    const distance = radius * (1.14 + .15 * Math.sin(i * 7.3) - .09 * phase);
+    const cx = x + distance * Math.cos(angle);
+    const cy = y + distance * Math.sin(angle);
+    const d = Math.min(radius, 580) * (.012 + .008 * Math.cos(i * 4.7));
+    return [
+      "M", cx + d, cy,
+      "q", 0, d, -d, d, -d, 0, -d, -d,
+      0, -d, d, -d, d, 0, d, d, "Z",
+    ].join(" ");
+  });
+  return 'path("M ' + mid(count - 1) + " " + curves.join(" ") + " Z " + drops.join(" ") + '")';
 }
 
 function toggleTheme(button?: HTMLElement) {
