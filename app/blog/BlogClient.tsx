@@ -1,5 +1,6 @@
 "use client";
 
+import PostDiscussion from "./PostDiscussion";
 import ReadingJournal from "@/components/ReadingJournal";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -185,8 +186,10 @@ export default function BlogClient({ slug }: { slug?: string }) {
                   })}
                 </div>
 
+                <PostDiscussion key={activePost.slug} slug={activePost.slug} />
+
                 <div className="pt-8 mt-8 border-t border-[#DED5C5] dark:border-[#45474D] flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs text-[#6D7178] dark:text-[#CFC6B8]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#6D7178] dark:text-[#CFC6B8]">
                     <Clock className="w-3.5 h-3.5" />
                     <span>Finished reading</span>
                   </div>

@@ -1,34 +1,74 @@
 .reading-journal { text-align: left; color: var(--ink) }
-.reading-journal header, .reading-journal header a { display: flex; align-items: center; gap: 6px }
-.reading-journal header { justify-content: space-between; margin-bottom: 22px }
-#top .profile #blog-title { margin: 0 }
-.reading-journal h1 { font: 500 clamp(36px, 5vw, 52px)/1.1 Georgia, serif; letter-spacing: -.04em }
-.reading-journal header a { font-size: 14px; font-weight: 750 }
-.reading-journal ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line) }
+#top .profile #blog-title, .reading-journal h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.33;
+}
+#top #blog-title::after { content: none }
+.reading-journal ul { margin: 0; padding: 0; list-style: none }
 .journal-entry {
+  position: relative;
   display: grid;
-  grid-template-columns: 125px 1fr auto 22px;
-  align-items: center;
-  gap: clamp(14px, 2.5vw, 32px);
-  padding: 26px 0;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: 1fr auto;
+  gap: 8px 24px;
+  padding: 24px 0;
   color: inherit;
 }
-.journal-entry span { font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums }
 .reading-journal .journal-entry :is(h2,h3) {
   margin: 0;
-  font: 500 clamp(20px, 2vw, 26px)/1.25 Georgia, serif;
-  letter-spacing: -.025em;
-  text-align: left;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.55;
+  letter-spacing: -.015em;
 }
-.journal-entry:is(:hover,:focus-visible) { color: var(--accent, #aa6035) }
+.reading-journal .journal-entry p {
+  margin: 0;
+  color: var(--sub);
+  font-size: 15.2px;
+  line-height: 1.625;
+}
+.journal-date, .journal-more, .journal-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.journal-date { padding-top: 4px; font-size: 16px; flex-wrap: wrap }
+.journal-date small { margin-left: 6px; font-size: 13px }
+.journal-more { grid-area: 1 / 2 / 4; align-self: center }
+.journal-all { width: fit-content; margin: 8px auto 0; font-weight: 650 }
+.journal-entry:is(:hover,:focus-visible) .journal-more, .journal-all:hover { color: var(--ink) }
+.journal-preview { display: none }
 @media (prefers-reduced-motion: no-preference) {
-  .journal-entry svg { transition: transform .24s ease }
-  .journal-entry:is(:hover,:focus-visible) svg { transform: translate(3px,-3px) }
+  .journal-more svg, .journal-all svg { transition: transform .3s }
+  .journal-entry:hover .journal-more svg, .journal-all:hover svg { transform: translateX(4px) }
 }
-@media (max-width: 720px) {
-  .journal-entry { grid-template-columns: auto 1fr 20px; gap: 8px 16px; padding: 19px 0 }
-  .journal-entry :is(h2,h3) { grid-area: 2 / 1 / 3 / 3 }
-  .journal-entry svg { grid-area: 2 / 3 }
-  .journal-entry span { font-size: 13px }
+@media (min-width: 768px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .journal-preview {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 260px;
+    height: 146px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(var(--preview-x, 0px), var(--preview-y, 0px), 0) scale(.92);
+    transition: opacity .18s, transform .16s ease-out;
+  }
+  .journal-entry:hover .journal-preview {
+    opacity: 1;
+    transform: translate3d(var(--preview-x, 0px), var(--preview-y, 0px), 0) rotate(-3deg);
+  }
+  .journal-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; box-shadow: 0 8px 24px #0003 }
+}
+@media (max-width: 767px) {
+  .journal-entry { column-gap: 8px }
+  .journal-entry :is(h2,h3,p) { grid-column: 1 / -1 }
+  .journal-date { font-size: 14px; column-gap: 5px }
+  .journal-date small { flex-basis: 100%; margin: 0 }
+  .journal-more { grid-area: 3 / 2; align-self: start; padding-top: 4px }
 }
