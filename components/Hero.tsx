@@ -68,13 +68,13 @@ export default function Hero() {
       </nav>
 
       <h1 className="mx-auto mt-6 mb-4 text-[clamp(29px,7vw,56px)] font-extrabold">
-        I’m Harsh. I build apps
+        I’m Harsh. I build web apps
         <br />
         from front to back.
       </h1>
 
       <p className="mx-auto max-w-[38rem] text-[17px] sm:text-[18px] text-[var(--sub)]">
-        Full-stack developer and data science student building tools for the web.
+        Full-stack developer and data science student building interactive websites.
       </p>
 
       <div className="social-links flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[15px] font-bold">
