@@ -33,18 +33,18 @@ function subscribeTheme(listener: () => void): () => void {
 }
 
 function getServerThemeSnapshot(): Theme {
-  return "dark";
+  return "light";
 }
 
 function getThemeSnapshot(): Theme {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return getServerThemeSnapshot();
   const root = document.documentElement;
   if (root.classList.contains("light")) return "light";
   if (root.classList.contains("dark")) return "dark";
   let saved;
   try { saved = localStorage.getItem("theme"); } catch { /* Storage disabled */ }
   if (saved === "light" || saved === "dark") return saved;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return getServerThemeSnapshot();
 }
 
 function getToggleCountSnapshot(): number {
@@ -154,6 +154,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     getToggleCountSnapshot,
     getServerToggleCountSnapshot,
   );
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      "content", theme === "dark" ? "#1c1c1f" : "#eee4d1",
+    );
+  }, [theme]);
+
   useEffect(() => {
     document.documentElement.classList.add(getThemeSnapshot());
     const onKeyDown = (e: KeyboardEvent) => {
