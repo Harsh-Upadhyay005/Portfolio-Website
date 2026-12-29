@@ -2,7 +2,8 @@
 
 import PostDiscussion from "./PostDiscussion";
 import ReadingJournal from "@/components/ReadingJournal";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,18 +13,13 @@ import {
   X,
   Clock,
 } from "lucide-react";
-import { blogPosts, BlogPost } from "@/lib/blog-data";
+import { blogPosts } from "@/lib/blog-data";
 import ThemeToggleButton from "@/components/ThemeToggleButton";
 
 export default function BlogClient({ slug }: { slug?: string }) {
-  const [activePost, setActivePost] = useState<BlogPost | null>(() =>
-    blogPosts.find(post => post.slug === slug) ?? null
-  );
-
-  function closePost() {
-    setActivePost(null);
-    window.history.replaceState(null, "", "/blog");
-  }
+  const activePost = blogPosts.find(post => post.slug === slug);
+  const router = useRouter();
+  const closePost = useCallback(() => router.replace("/blog"), [router]);
 
   useEffect(() => {
     if (!activePost) return;
@@ -37,7 +33,7 @@ export default function BlogClient({ slug }: { slug?: string }) {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
     };
-  }, [activePost]);
+  }, [activePost, closePost]);
 
   return (
     <div className="min-h-screen bg-[var(--bg)] dark:bg-[#2C2D30] text-[#43464B] dark:text-[#F4EFE6] transition-colors">
@@ -76,11 +72,11 @@ export default function BlogClient({ slug }: { slug?: string }) {
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-5 py-12 sm:py-16">
-        <ReadingJournal posts={blogPosts} archive />
+        {!activePost && <ReadingJournal posts={blogPosts} archive />}
       </main>
 
       {/* Reader Modal */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {activePost && (
           <div
             className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
@@ -140,12 +136,12 @@ export default function BlogClient({ slug }: { slug?: string }) {
                   {activePost.content.map((block, idx) => {
                     if (block.startsWith("### ")) {
                       return (
-                        <h3
+                        <h2
                           key={idx}
                           className="font-serif sm:font-sans text-lg sm:text-xl font-bold text-[#43464B] dark:text-[#F4EFE6] pt-3 pb-1"
                         >
                           {block.replace("### ", "")}
-                        </h3>
+                        </h2>
                       );
                     }
 
