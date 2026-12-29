@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import type { BlogPost } from "@/lib/blog-data";
 import { featuredPosts } from "@/lib/featured-posts";
+import { postPath } from "@/lib/seo";
 import "./ReadingJournal.css";
 
 export default function ReadingJournal({ posts = featuredPosts, archive = false }: {
@@ -19,7 +20,7 @@ export default function ReadingJournal({ posts = featuredPosts, archive = false 
       <ul>
         {posts.map(post => (
             <li key={post.slug}>
-              <Link className="journal-entry" href={{ pathname: "/blog", query: { post: post.slug } }} scroll={false}
+              <Link className="journal-entry" href={postPath(post.slug)} scroll={false}
                 onPointerMove={event => {
                   if (event.pointerType !== "mouse" || window.innerWidth < 768) return;
                   const link = event.currentTarget;
