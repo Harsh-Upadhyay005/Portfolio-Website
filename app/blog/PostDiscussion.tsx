@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Heart, MessageCircle } from "lucide-react";
 
 type Discussion = {
@@ -11,6 +11,10 @@ type Discussion = {
 
 export default function PostDiscussion({ slug }: { slug: string }) {
   const url = "/api/discussion?post=" + encodeURIComponent(slug);
+  const pendingKey = "blog:pending-like:" + slug;
+  const unsaved = useRef<boolean | undefined>(undefined);
+  const [pending, setPending] = useState<boolean>();
+  const [temporary, setTemporary] = useState(false);
   const [data, setData] = useState<Discussion>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,17 +23,52 @@ export default function PostDiscussion({ slug }: { slug: string }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(url, { signal: controller.signal })
-      .then(response => {
+    async function load() {
+      let desired = unsaved.current;
+      try {
+        const saved = localStorage.getItem(pendingKey);
+        if (desired === undefined && saved !== null) desired = saved === "true";
+      } catch { /* Browser storage may be blocked. */ }
+      try {
+        const response = await fetch(url, {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+          ...(desired === undefined ? {} : {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "like", liked: desired }),
+          }),
+        });
         if (!response.ok) throw new Error();
-        return response.json();
-      })
-      .then(setData)
-      .catch(() => {
-        if (!controller.signal.aborted) setError("Couldn't load the discussion.");
-      });
+        const result = await response.json();
+        if (controller.signal.aborted) return;
+        setData(result);
+        unsaved.current = undefined;
+        setPending(undefined);
+        setTemporary(false);
+        if (desired !== undefined) {
+          try { localStorage.removeItem(pendingKey); } catch { /* Storage blocked. */ }
+        }
+      } catch {
+        if (controller.signal.aborted) return;
+        setPending(desired);
+        setError("Discussion unavailable.");
+      }
+    }
+    void load();
     return () => controller.abort();
-  }, [url, retry]);
+  }, [url, retry, pendingKey]);
+
+  function saveLocally(liked: boolean) {
+    unsaved.current = liked;
+    setPending(liked);
+    try {
+      localStorage.setItem(pendingKey, String(liked));
+      setTemporary(false);
+    } catch {
+      setTemporary(true);
+    }
+    setError("Discussion unavailable.");
+  }
 
   async function update(action: string, values: Record<string, unknown>) {
     setBusy(true);
@@ -39,7 +78,9 @@ export default function PostDiscussion({ slug }: { slug: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, ...values }),
+        signal: AbortSignal.timeout(8000),
       });
+      if (response.status >= 500) throw new Error();
       const result = await response.json();
       if (!response.ok) {
         setError(result.message || "Couldn't save. Please try again.");
@@ -48,29 +89,34 @@ export default function PostDiscussion({ slug }: { slug: string }) {
       setData(result);
       if (action === "comment") setMessage("");
     } catch {
-      setError("Couldn't save. Please try again.");
+      if (action === "like") saveLocally(Boolean(values.liked));
+      else setError("Couldn't save. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
+  const liked = pending ?? data?.liked ?? false;
+  const offline = !data || pending !== undefined;
   const field = "w-full rounded-xl border border-current/25 px-3 py-2 bg-transparent focus:outline-offset-2";
   return (
     <section aria-label="Reader discussion" className="mt-10 border-t border-current/20 pt-6 text-sm font-sans">
       <div className="flex items-center gap-5 font-semibold">
-        <button type="button" aria-pressed={data?.liked ?? false} disabled={!data || busy}
-          onClick={() => update("like", { liked: !data?.liked })}
+        <button type="button" aria-pressed={liked} disabled={(offline && !error) || busy}
+          onClick={() => offline ? saveLocally(!liked) : update("like", { liked: !liked })}
           className="inline-flex items-center gap-2 border border-current/25 rounded-full px-4 py-2 cursor-pointer aria-pressed:text-rose-700 dark:aria-pressed:text-rose-300 disabled:opacity-60">
-          <Heart size={17} fill={data?.liked ? "currentColor" : "none"} />
-          {data?.liked ? "Liked" : "Like"} {data?.likes}
+          <Heart size={17} fill={liked ? "currentColor" : "none"} />
+          {liked ? "Liked" : "Like"} {!offline && data?.likes}
         </button>
         <h2 className="flex items-center gap-2"><MessageCircle size={17} /> Comments {data?.comments.length}</h2>
       </div>
-      {error && <p role="alert" className="mt-4">{error} {!data &&
+      {error && <p role="alert" className="mt-4">{error} {offline && (temporary
+        ? "Likes last only until you leave this page. "
+        : "Likes are saved in this browser until the discussion reconnects. ")} {offline &&
         <button className="underline" onClick={() => { setError(""); setRetry(n => n + 1); }}>Retry</button>}</p>}
       <form className="my-5 space-y-3" onSubmit={event => {
         event.preventDefault();
-        if (busy || !data || !message.trim()) return;
+        if (busy || offline || !message.trim()) return;
         const name = new FormData(event.currentTarget).get("name");
         void update("comment", { name, message });
       }}>
@@ -79,7 +125,7 @@ export default function PostDiscussion({ slug }: { slug: string }) {
           value={message} onChange={event => setMessage(event.target.value)} placeholder="What do you think?" />
         <div className="flex items-center justify-between gap-3">
           <small>Comments are public.</small>
-          <button disabled={busy || !data || !message.trim()} className="rounded-full bg-[var(--ink)] text-[var(--bg)] px-4 py-2 font-bold cursor-pointer disabled:opacity-50">Post comment</button>
+          <button disabled={busy || offline || !message.trim()} className="rounded-full bg-[var(--ink)] text-[var(--bg)] px-4 py-2 font-bold cursor-pointer disabled:opacity-50">Post comment</button>
         </div>
       </form>
       <div aria-live="polite">
@@ -88,7 +134,7 @@ export default function PostDiscussion({ slug }: { slug: string }) {
             <div className="flex items-center gap-2 flex-wrap">
               <strong>{comment.name}</strong>
               <small>{new Date(comment.created).toLocaleString()}</small>
-              {!!comment.mine && <button disabled={busy} className="ml-auto underline cursor-pointer"
+              {!!comment.mine && <button disabled={busy || offline} className="ml-auto underline cursor-pointer"
                 onClick={() => update("delete", { id: comment.id })}>Delete</button>}
             </div>
             <p className="mt-2 whitespace-pre-wrap leading-relaxed">{comment.message}</p>
