@@ -68,9 +68,9 @@ export default function Hero() {
       </nav>
 
       <h1 className="mx-auto mt-6 mb-4 text-[clamp(29px,7vw,56px)] font-extrabold">
-        I’m Harsh. I build web apps
+        I’m Harsh Upadhyay.
         <br />
-        from front to back.
+        I build web apps.
       </h1>
 
       <p className="mx-auto max-w-[38rem] text-[17px] sm:text-[18px] text-[var(--sub)]">

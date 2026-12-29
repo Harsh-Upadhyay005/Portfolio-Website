@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero";
+import { author, origin, pageMetadata } from "@/lib/seo";
 import Projects from "@/components/Showcase";
 import "./portfolio.css";
 import ReadingJournal from "@/components/ReadingJournal";
@@ -11,9 +12,36 @@ import "./journal.css";
 import ToastOutput from "@/components/ToastOutput";
 import { Analytics } from "@vercel/analytics/next";
 
+export const metadata = pageMetadata(
+  "/",
+  "Harsh Upadhyay | Full-Stack Developer in Ghaziabad",
+  "Explore Harsh Upadhyay’s web development projects, including BharatSetu and WebMeet, along with his skills, resume and essays on software and design.",
+);
+
+const profile = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: origin,
+  mainEntity: {
+    "@type": "Person",
+    "@id": origin + "/#person",
+    name: author,
+    url: origin,
+    jobTitle: "Full-Stack Developer",
+    image: origin + "/frontface.png",
+    sameAs: [
+      "https://github.com/Harsh-Upadhyay005",
+      "https://www.linkedin.com/in/harshupadhyay005",
+      "https://twitter.com/HarshUpadhyay005",
+      "https://leetcode.com/u/inx8Cyf9qH/",
+    ],
+  },
+};
+
 export default function Home() {
   return (
     <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profile) }} />
       <Hero />
       <main className="portfolio-main profile">
         <SectionMenu />
