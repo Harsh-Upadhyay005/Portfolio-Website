@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { author, origin } from "@/lib/seo";
 import { Geist_Mono, Nunito } from "next/font/google";
 import "./globals.css";
 import Scout from "@/components/Scout";
@@ -18,8 +19,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Harsh Upadhyay — Full-Stack Developer",
-  description: "Full-Stack Developer & Data Science enthusiast building apps for the web.",
+  metadataBase: new URL(origin),
+  authors: [{ name: author, url: origin }],
+  title: author,
 };
 
 export const viewport: Viewport = {

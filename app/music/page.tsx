@@ -4,7 +4,13 @@ import { MusicOutlet } from "@/components/MusicOutlet";
 import ThemeToggleButton from "@/components/ThemeToggleButton";
 import "./music.css";
 
-export const metadata = { title: "On rotation · Harsh Upadhyay" };
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata(
+  "/music",
+  "On Rotation | Harsh Upadhyay",
+  "Browse the music Harsh Upadhyay has on rotation and listen to tracks in his portfolio player.",
+);
 
 export default function MusicPage() {
   return <main className="music-page">
