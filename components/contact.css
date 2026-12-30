@@ -1,0 +1,143 @@
+.postcard {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  border-radius: 28px;
+  background: var(--card);
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 12px 35px #2517090a, 0 0 0 1px var(--line);
+}
+.post-cover {
+  --sky: #ffdeb0;
+  --sky-top: #fff0cf;
+  --sky-ink: #352533;
+  --sun-top: #fffde2;
+  --sun-base: #ffab48;
+  --far: #ea956e;
+  --mid: #c96859;
+  --near: #7e4556;
+  --water: #ffb579;
+  --forest: #462e47;
+  --shore: #241f33;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  color: #fff9ea;
+  background: linear-gradient(var(--sky-top),var(--sky) 40%);
+  position: relative;
+}
+.dark .post-cover {
+  --sky: #494675;
+  --sky-top: #141a38;
+  --sky-ink: #fffaef;
+  --sun-top: #ecfaff;
+  --sun-base: #acbeff;
+  --far: #77649a;
+  --mid: #504b86;
+  --near: #31355f;
+  --water: #849ae3;
+  --forest: #202646;
+  --shore: #10192e;
+}
+.post-available, .post-cover a, .post-address, .post-links, .postcard button {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.post-available {
+  margin: 32px var(--gutter) 0;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 800;
+  gap: 10px;
+  border: 1px solid color-mix(in srgb,var(--sky-ink) 15%,transparent);
+  background: #ffffff29;
+  color: var(--sky-ink);
+  border-radius: 99px;
+}
+.post-available i { width: 7px; height: 7px; background: #15855d; box-shadow: 0 0 0 4px #16805420; border-radius: 50% }
+.dark .post-available i { background: #79efbb; box-shadow: 0 0 0 4px #79efbb28 }
+#contact .post-cover h3 {
+  margin: 16px var(--gutter) 8px;
+  font-size: clamp(44px, 4.9vw, 64px);
+  letter-spacing: -.065em;
+  line-height: 1;
+  color: var(--sky-ink);
+}
+.post-cover em { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.06em }
+.post-location { display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--sky-ink); font-weight: 700; margin: 0 var(--gutter) }
+.contact-landscape { display: block; width: 100%; height: auto; margin-top: auto; overflow: hidden }
+.lake-stars, .dark .lake-birds { display: none }
+.dark .lake-stars { display: block }
+.post-address, .post-links { width: 100%; padding-inline: var(--gutter); background: var(--shore) }
+.post-address { margin-top: -1px; font-weight: 750; font-size: clamp(16px,1.45vw,20px); letter-spacing: -.025em; justify-content: space-between; padding-bottom: 14px }
+.post-address button { padding: 11px; border-radius: 50%; background: #ffffff17; border: 1px solid #ffffff26 }
+.post-links { gap: 22px; padding-bottom: 28px; padding-top: 18px; font-size: 14px; font-weight: 750; flex-wrap: wrap; position: relative }
+.post-links::before { content: ""; position: absolute; inset: 0 var(--gutter) auto; border-top: 1px solid #ffffff30 }
+.post-links a { gap: 5px }
+#contact .post-cover a:hover { color: #ffce91 }
+.post-address button:hover { background: #ffffff36 }
+.post-compose { padding: var(--gutter); display: grid; gap: 22px; align-content: center }
+.post-compose fieldset { border: 0; min-width: 0; padding: 0; margin: 0 }
+.post-compose legend { font-size: 21px; font-weight: 850; letter-spacing: -.035em; margin-bottom: 12px }
+.post-options, .post-actions { display: flex; gap: 8px; flex-wrap: wrap }
+.post-compose button { justify-content: center; font-size: 14px; font-weight: 800; min-height: 42px; border-radius: 13px; padding: 8px 13px; border: 1px solid var(--line) }
+.post-compose button:hover { background: var(--wash); color: var(--accent) }
+.post-options button[aria-pressed=true], .post-compose .post-send { color: var(--card); background: var(--ink); border-color: transparent }
+.post-options button[aria-pressed=true] svg { color: #91b8ff }
+.dark .post-options button[aria-pressed=true] svg { color: #2353ba }
+.post-options button { flex: 1 0 auto }
+.post-compose label, .post-duration legend { font-size: 14px; letter-spacing: normal; font-weight: 800 }
+.post-identity { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px }
+.post-compose :is(input,textarea) {
+  display: block; width: 100%; min-width: 0; font: inherit; font-size: 16px; font-weight: 500;
+  border-radius: 12px; border: 1px solid var(--line); padding: 12px 14px;
+  margin-top: 7px; background: color-mix(in srgb,var(--field) 56%,var(--card)); resize: vertical;
+}
+.post-compose :is(input,textarea)::placeholder { color: var(--sub); opacity: .88 }
+#contact :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+#contact .post-cover :focus-visible { outline-color: white }
+.post-message span { float: right; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--sub) }
+.post-compose .post-send { flex: 1; padding: 13px 16px; font-size: 16px }
+.post-compose .post-send:hover { background: var(--accent); color: var(--card) }
+.post-feedback { font-size: 13px; color: var(--sub); margin-top: -10px }
+#contact :is(input,textarea,button,a) { scroll-margin-block: 88px 108px }
+@media (max-width: 1240px) {
+  #contact { position: relative; z-index: 38 }
+}
+@media (max-width: 900px), (max-height: 650px) {
+  #top:has(.post-compose :is(input,textarea):focus) .portfolio-dock { visibility: hidden }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake-birds, .lake-orb, .post-send svg, .post-links svg:last-child { transition: transform .65s ease }
+  .post-cover:is(:hover,:focus-within) .lake-birds { transform: translate(18px,-10px) }
+  .post-cover:is(:hover,:focus-within) .lake-orb { transform: translateY(-9px) }
+  .post-links a:hover svg:last-child { transform: translate(2px,-2px) }
+  .lake-glints { animation: light-on-water 4.5s ease-in-out infinite alternate }
+  @keyframes light-on-water { to { opacity: .55; transform: translateX(-5px) } }
+  .post-send:hover svg { transform: translate(3px,-3px) }
+  .post-duration { animation: preview-in .25s both }
+}
+@media (max-width: 900px) {
+  .postcard { grid-template-columns: minmax(0,1fr) }
+  .contact-landscape { margin-top: -20px }
+  .post-address { justify-content: flex-start; gap: 12px; padding-bottom: 10px }
+  .post-links { padding: 14px var(--gutter) 20px }
+  .post-available { margin-top: 22px }
+  .post-location { z-index: 1 }
+}
+@media (min-width: 561px) and (max-width: 900px) {
+  .contact-landscape { aspect-ratio: 420 / 168 }
+  .lake-orb { transform-origin: 282px 83px; scale: .646 1 }
+}
+@media (max-width: 560px) {
+  .postcard { border-radius: 21px }
+  .post-identity { grid-template-columns: 1fr }
+  .contact-landscape { margin-top: -10px; height: auto }
+  .post-compose { gap: 18px }
+  .post-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .post-duration .post-options { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .post-duration button { padding: 6px }
+  .post-actions { display: grid; gap: 6px }
+  .post-actions button { width: 100% }
+  .post-feedback { text-align: center; margin-top: -5px }
+}

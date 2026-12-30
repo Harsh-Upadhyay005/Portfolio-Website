@@ -133,14 +133,6 @@
 .rotation-list button:disabled { opacity: .65; cursor: default }
 .rotation-list button:disabled > span:last-child { font-size: 10px }
 .rotation-list button:is([aria-current=true],:enabled:hover) :is(b,span:first-child) { color: var(--copper) }
-@supports (position-anchor: --music-stage) {
-  body:has(.music-page) .scout {
-    transition: none;
-    position: absolute; position-anchor: --music-stage;
-    left: calc(anchor(right) - 10%); top: anchor(center); bottom: auto;
-    translate: -50% -50%; width: clamp(90px, 12vw, 154px);
-  }
-}
 @media (prefers-reduced-motion:no-preference) {
   .score-info small[data-active=true] i { animation: hum .5s alternate infinite }
   .record-art { animation: cover-arrive .45s ease-out }
