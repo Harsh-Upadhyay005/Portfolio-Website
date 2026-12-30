@@ -6,11 +6,11 @@ in vec3 pos,nor;
 uniform mat3 M;
 uniform vec3 O;
 uniform float zoom;
-out vec3 N,P,S;
+out vec3 N,P,S,fiber;
 uniform bool light;
 
 void main(){
-P=pos;N=M*nor;vec3 v=M*pos+O;
+fiber=M[1];P=pos;N=M*nor;vec3 v=M*pos+O;
 vec3 L=normalize(vec3(-.52,.76,.62));
 vec3 U=normalize(cross(vec3(0.,1.,0.),L));
 S=vec3(dot(v,U),dot(v,cross(L,U)),-dot(v,L))/150.;
@@ -18,7 +18,7 @@ gl_Position=light?vec4(S,1.):vec4(v.xy*zoom/400.,-v.z/220.,1.-v.z/480.);
 }`, fragment=`#version 300 es
 precision highp float;
 precision highp int;
-in vec3 N,P,S;
+in vec3 N,P,S,fiber;
 uniform bool light;
 uniform sampler2D sm;
 uniform int id;
@@ -115,6 +115,17 @@ void main(){
  rgb+=vec3(.39,.52,.73)*rim*.43+fill*.82+vec3(.10,.116,.16)*sky*sky;
  rgb+=vec3(.19,.105,.068)*pow(max(0.,dot(n,normalize(vec3(-.86,.22,-.45)))),3.);
  rgb+=vec3(.068,.074,.10)*pow(1.-abs(n.z),1.8);
+ // Warm diffusion under the cloth and silk sheen along the local weave.
+ if(!white && !black && !gold && id!=7){
+   float wrap=clamp((dot(n,L)+.42)/1.42,0.,1.);
+   rgb+=base*vec3(.93,.48,.34)*max(0.,wrap-key)*(1.-.55*occ);
+   vec3 h=normalize(L+vec3(0.,0.,1.));
+   vec3 thread=fiber-n*dot(fiber,n);
+   float len=length(thread);
+   float along=dot(thread/max(len,.001),h);
+   float sheen=exp(-42.*along*along)*pow(gloss,5.)*smoothstep(.03,.4,len);
+   rgb+=mix(base,vec3(.87,.9,1.),.62)*(.29*sheen+.17*rim)*(1.-.68*occ);
+ }
  if(white){
    vec3 reflected=reflect(vec3(0.,0.,-1.),n);
    float horizon=smoothstep(-.12,.17,reflected.y);

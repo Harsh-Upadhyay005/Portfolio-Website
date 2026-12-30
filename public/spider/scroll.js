@@ -6,15 +6,43 @@ const P=2.56, start=1.72;
 const ids=['about','skills','hackathons','projects','blog','contact'];
 
 // Transform an arm as a group around its shoulder, including all fingertips.
-function rotateGroup(joints,first,last,angle){
-  const c=Math.cos(angle),s=Math.sin(angle),[x,y]=joints[first].o;
+function rotateGroup(joints,first,last,angle,a=0,b=1){
+  const c=Math.cos(angle),s=Math.sin(angle),pivot=joints[first].o;
+  const x=pivot[a],y=pivot[b];
   for(let i=first;i<=last;i++){
-    const {o,m}=joints[i],dx=o[0]-x,dy=o[1]-y;
-    o[0]=x+c*dx-s*dy;o[1]=y+s*dx+c*dy;
+    const {o,m}=joints[i],dx=o[a]-x,dy=o[b]-y;
+    o[a]=x+c*dx-s*dy;o[b]=y+s*dx+c*dy;
     for(let j=0;j<9;j+=3){
-      const u=m[j],v=m[j+1];m[j]=c*u-s*v;m[j+1]=s*u+c*v;
+      const u=m[j+a],v=m[j+b];m[j+a]=c*u-s*v;m[j+b]=s*u+c*v;
     }
   }
+}
+
+// Unfold the final seated frame at the hips and knees, then roll onto the roof.
+function lieDown(j,amount){
+  const turn=(first,last,angle,a=0,b=1)=>rotateGroup(j,first,last,angle*amount,a,b);
+  turn(0,33,-.38,0,2);
+  turn(0,33,-.65,1,2);
+  // Aim each segment from its pivot, carrying all attached joints with it.
+  function extend(first,last,bend,spread){
+    const from=j[first].o,to=j[first+1].o;
+    const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2];
+    turn(first,last,Math.atan2(dz,-dy)-bend,1,2);
+    turn(first,last,spread-Math.atan2(dx,Math.hypot(dy,dz)));
+  }
+  for(const hip of [2,18]){
+    const near=hip===2;
+    extend(hip,hip+2,near?.08:.37,near?-.04:.04);
+    extend(hip+1,hip+2,near?-.15:-.42,0);
+    const foot=j[hip+2].m;
+    turn(hip+2,hip+2,Math.atan2(foot[4],foot[5])+.28,1,2);
+    const arm=hip+3;
+    extend(arm,hip+15,.05,near?-.09:.09);
+    extend(arm+1,hip+15,.72,near?.76:-.76);
+    turn(arm+2,hip+15,.92,1,2);
+  }
+  turn(0,33,-1.18,0,2);
+  turn(0,33,Math.PI/2);
 }
 export function mount(host){
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -43,19 +71,22 @@ function run(host,bytes){
   const root=document.createElement('div');
   root.setAttribute('aria-hidden','true');
   root.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:'+(Number(host.dataset.layer)||35);
-  canvas.style.cssText='position:absolute;left:0;top:0;filter:drop-shadow(5px 9px 6px #28172d38)';
+  canvas.style.cssText='position:absolute;left:0;top:0;filter:drop-shadow(3px 8px 9px #160f294d)';
   root.append(web,canvas);host.append(root);
   let width,height,size,stops,raf=0,timer,previous=0,current=0,target=0,velocity=0;
   let action=-Infinity,lastPose=NaN,lastAction=NaN,dirty=true;
+  let prevX,prevY;
   let ability=-1,previousShot=0,previousArc;
   let lastScroll=-Infinity,side=1;
   let silk;
   let rest=1,restY,findSpace=true;
+  let home,atBottom=false;
   function updateTheme(){
     silk=document.documentElement.classList.contains('dark')?'#fff':'#000';
     wake();
   }
   function measure(){
+    home=document.querySelector('.spider-home');
     width=document.documentElement.clientWidth;height=innerHeight;
     const ratio=Math.min(devicePixelRatio,1.6);
     web.width=Math.ceil(width*ratio);web.height=Math.ceil(height*ratio);
@@ -76,13 +107,21 @@ function run(host,bytes){
     while(i<stops.length-2&&scrollY>stops[i+1])i++;
     const fraction=clamp((scrollY-stops[i])/Math.max(1,stops[i+1]-stops[i]));
     target=(i+fraction)*6/(stops.length-1);
+    if(home){
+      const remaining=stops[stops.length-1]-scrollY;
+      atBottom=remaining<=(atBottom?36:8);
+      // Reserve the last part of the rig for a timed landing on the roof.
+      target=atBottom?6:target*.945;
+      if(target>5.4)action=-Infinity;
+      if(!atBottom)home.removeAttribute('data-resting');
+    }
     wake();
   }
   function wake(){
     if(!raf&&!document.hidden)raf=requestAnimationFrame(tick);
   }
   function power(){
-    if(document.hidden||document.querySelector('#scout-player:not([hidden])'))return;
+    if(atBottom||(home&&target>5.4)||document.hidden||document.querySelector('#scout-player:not([hidden])'))return;
     if(performance.now()-action>2200){
       ability=(ability+1)%3;
       action=performance.now();
@@ -110,7 +149,7 @@ function run(host,bytes){
     raf=0;
     const dt=Math.min(.16,(now-previous)/1000);previous=now;
     // Exact critically damped response, independent of screen refresh rate.
-    const rate=12, error=current-target, c=velocity+rate*error, decay=Math.exp(-rate*dt);
+    const rate=home&&current>5.4?7:12, error=current-target, c=velocity+rate*error, decay=Math.exp(-rate*dt);
     current=target+(error+c*dt)*decay;velocity=(velocity-rate*c*dt)*decay;
     const moving=Math.abs(current-target)>.00008||Math.abs(velocity)>.001;
     if(!moving){current=target;velocity=0}
@@ -119,9 +158,10 @@ function run(host,bytes){
     const recoil=ease(.91,1.06,phase)*(1-ease(1.06,1.32,phase));
     const sense=ease(0,.14,phase)*(1-ease(.47,.76,phase));
     const reach=ease(.21,.56,phase)*(1-ease(1.33,1.92,phase));
-    // The return trip retraces the three swings and reverses the opening vault.
-    const p=Math.max(0,3-Math.abs(current-3));
-    const scrollTime=start+P*p-.89*(1-ease(0,.30,p));
+    // Only the portfolio has a home. Other pages retrace the opening swings.
+    const p=home?clamp(current/6)*6:Math.max(0,3-Math.abs(current-3));
+    const landing=home?ease(5.42,6,p):0;
+    const scrollTime=start+P*p-.89*(1-ease(0,.30,p))+.96*ease(5.69,6,p);
     const arc=Math.floor((scrollTime-start+.33)/P);
     if(previousArc!==undefined && arc!==previousArc && moving && arc>=0)throwSound();
     previousArc=arc;
@@ -160,10 +200,33 @@ function run(host,bytes){
     }
     const swing=lateral+(.5-lateral)*.19*pull;
     const sway=active?Math.sin(phase*8)*Math.sin(Math.PI*phase/2.15)*size*.035:0;
-    const cx=padding+(width-2*padding)*(swing+(side-swing)*smooth(rest))+sway;
+    let cx=padding+(width-2*padding)*(swing+(side-swing)*smooth(rest))+sway;
     const cy=height*(.32+.43*clamp((y-370)/337))-(.112*height)*pull+height*.023*recoil;
-    const scale=size/800, magnify=z*(1+.08*pull);
-    const originY=Math.min(height-padding,Math.max(padding,cy+((restY??cy)-cy)*smooth(rest)));
+    const scale=size/800;
+    let magnify=z*(1+.08*pull);
+    let originY=Math.min(height-padding,Math.max(padding,cy+((restY??cy)-cy)*smooth(rest)));
+    // Bank around the hips and let the free elbow follow its shoulder.
+    const load=Math.tanh(velocity*.42)*ease(.03,.38,p)*(1-landing)*(1-reach);
+    if(load){
+      const beat=(scrollTime-start)/P*Math.PI;
+      rotateGroup(j,0,j.length-1,.13*load*Math.cos(beat));
+      for(const [i,arm] of [5,21].entries()){
+        const free=.5-.5*Math.sin(beat-i*Math.PI);
+        const swing=load*free*free;
+        rotateGroup(j,arm,arm+12,.32*swing*Math.sin(beat-.35));
+        rotateGroup(j,arm+1,arm+12,.19*swing*Math.sin(beat-.82));
+      }
+    }
+    if(landing){
+      const box=home.getBoundingClientRect();
+      lieDown(j,ease(5.89,6,p));
+      const bodyScale=Math.min(box.width/204,size/207);
+      // Keep the head on the pillow even when the canvas limits the body length.
+      cx+=(box.left+box.width*.13+bodyScale*73.44-cx)*landing;
+      originY+=(box.top+box.height*.15-bodyScale*12-originY)*landing;
+      magnify+=(bodyScale/scale-magnify)*landing;
+      home.toggleAttribute('data-resting',atBottom&&!moving);
+    }
     const point=(index,v=0)=>{
       const {m,o}=j[index],k=magnify*scale/(1-(o[2]+v*m[5])/480);
       return [cx+(o[0]+v*m[3])*k,originY-(o[1]+v*m[4])*k];
@@ -191,9 +254,33 @@ function run(host,bytes){
     }
     if(sense)rotateGroup(j,1,1,.15*sense);
     canvas.style.transform='translate3d('+(cx-size/2)+'px,'+(originY-size/2)+'px,0)';
-    if(dirty||t!==lastPose||lastAction!==reach||active||lastAction!==0)rig.paint(magnify);
+    const dx=cx-(prevX??cx),dy=originY-(prevY??originY);
+    const travel=Math.hypot(dx,dy);
+    const streak=dirty||!dt?0:Math.min(size*.055,travel*.009/dt);
+    prevX=cx;prevY=originY;
+    if(dirty||moving||streak>1||t!==lastPose||lastAction!==reach||active||lastAction!==0)rig.paint(magnify);
     lastPose=t;lastAction=reach;dirty=false;
     ctx.clearRect(0,0,width,height);
+    // Short directional exposure behind the sharp WebGL pass.
+    if(streak>1){
+      ctx.save();
+      for(let i=4;i>0;i--){
+        const offset=streak*i/(4*travel);
+        ctx.globalAlpha=(5-i)*.038*smooth((streak-1)/4);
+        ctx.drawImage(canvas,cx-size/2-dx*offset,originY-size/2-dy*offset,size,size);
+      }
+      ctx.restore();
+    }
+    if(landing){
+      const unit=magnify*scale;
+      ctx.save();
+      ctx.translate(cx,originY+unit*12);
+      ctx.scale(unit*99,unit*8);
+      const shade=ctx.createRadialGradient(0,0,0,0,0,1);
+      shade.addColorStop(0,'#090517cf');shade.addColorStop(1,'#09051700');
+      ctx.globalAlpha=landing*landing;ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);
+      ctx.restore();
+    }
     const grips=[point(7,6),point(23,6)];
     const burst=ability===1;
     const shot=burst
@@ -201,9 +288,9 @@ function run(host,bytes){
       : ease(.37,.61,phase)*(1-ease(1.38,1.68,phase));
     if(shot>.01 && previousShot<=.01)throwSound();
     previousShot=shot;
-    for(let k=0;k<3;k++){
+    for(let k=0;k<(home?6:3);k++){
       const a=start+P*k;
-      line(grips[k%2],anchors[k%2],ease(a-.33,a-.1,t)*(1-ease(a+P,a+P+.13,t))*(1-shot));
+      line(grips[k%2],anchors[k%2],ease(a-.33,a-.1,t)*(1-ease(a+P,a+P+.13,t))*(1-shot)*(1-landing));
     }
     line(grips[1],[cx,0],(1-ease(1.59,1.73,t))*(1-shot));
     for(let k=0;k<2;k++){
@@ -254,7 +341,7 @@ function run(host,bytes){
       }
       ctx.restore();
     }
-    if(moving||active||!resting||rest<1)wake();
+    if(streak>1||moving||active||!resting||rest<1)wake();
   }
   const themeObserver=new MutationObserver(updateTheme);
   themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
@@ -270,5 +357,5 @@ function run(host,bytes){
     const idle=()=>{if(!document.hidden&&Math.abs(velocity)<.04)power();timer=setTimeout(idle,14500)};
     timer=setTimeout(idle,3200);
   }
-  return ()=>{events.abort();clearTimeout(timer);cancelAnimationFrame(raf);observer.disconnect();themeObserver.disconnect();rig.destroy();root.remove()};
+  return ()=>{home?.removeAttribute('data-resting');events.abort();clearTimeout(timer);cancelAnimationFrame(raf);observer.disconnect();themeObserver.disconnect();rig.destroy();root.remove()};
 }
