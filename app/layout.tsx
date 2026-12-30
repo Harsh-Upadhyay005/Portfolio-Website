@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { author, origin } from "@/lib/seo";
 import { Geist_Mono, Nunito } from "next/font/google";
 import "./globals.css";
-import Scout from "@/components/Scout";
+import SpiderSwing from "@/components/SpiderSwing";
+import ScoutPlayer from "@/components/ScoutPlayer";
 import { musicLibrary } from "@/lib/musicLibrary";
 import { MusicOutletProvider } from "@/components/MusicOutlet";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -45,7 +46,8 @@ export default async function RootLayout({
         <ThemeProvider>
           <MusicOutletProvider>
             {children}
-            <Scout tracks={tracks} />
+            <SpiderSwing />
+            <ScoutPlayer tracks={tracks} />
           </MusicOutletProvider>
         </ThemeProvider>
       </body>

@@ -1,0 +1,101 @@
+.portfolio-signature {
+  --signature-blue: #275dcf;
+  --street-height: clamp(320px, 30vw, 448px);
+  --street-offset: 46px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  padding: clamp(28px, 4vw, 56px) 0 calc(var(--street-height) + var(--street-offset));
+}
+.dark .portfolio-signature { --signature-blue: #90baff }
+.signature-webs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+/* Baked dusk scene using https://polyhaven.com/a/kloppenheim_06 (CC0). */
+.signature-street {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--street-height) + var(--street-offset));
+  background: linear-gradient(transparent calc(var(--street-height) * .91), #101728 var(--street-height)),
+    url("/spider/dusk.webp") center top / max(100%, calc(var(--street-height) * 5.12)) var(--street-height) no-repeat, #101728;
+  mask-image: linear-gradient(transparent, black calc(var(--street-height) * .23));
+}
+.dark .signature-street { filter: brightness(.78) saturate(1.12) }
+.signature-webs .spider-home {
+  position: absolute;
+  /* The 180-unit landing box starts at y=108 in the 400-unit street. */
+  width: calc(var(--street-height) * .45);
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--street-offset) + var(--street-height) * .28);
+  overflow: visible;
+  filter: drop-shadow(0 4px 3px #1c13282b);
+}
+.spider-home .sleep-marks { opacity: 0; transition: opacity .45s }
+.spider-home[data-resting] .sleep-marks { opacity: 1 }
+.signature-webs .spider-home[data-resting] {
+  filter: drop-shadow(0 0 10px #ffab4266);
+}
+.signature-webs :is(.web-left,.web-right) {
+  position: absolute;
+  bottom: -16px;
+  color: #d0ddfa;
+  width: clamp(290px, 45vw, 820px);
+  mask-image: radial-gradient(ellipse 100% 98% at top left, black 42%, transparent 100%);
+}
+.signature-webs :is(.web-left,.web-right) g:first-child { opacity: .23 }
+.web-left { left: -16px; transform: scaleY(-1) }
+.web-right { right: -16px; transform: scale(-1) }
+.signature-word { width: min(100% - 64px, 1024px); margin-inline: auto; position: relative }
+.signature-ink {
+  display: block;
+  width: 31%;
+  margin: -2.5% auto 0;
+  color: var(--signature-blue);
+  pointer-events: none;
+  transform: rotate(-2deg);
+}
+.signature-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+  margin-bottom: 10px;
+  user-select: none;
+  pointer-events: none;
+}
+.signature-hint::before, .signature-hint::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: .4;
+}
+.signature-hint span:last-child { display: none }
+@media (pointer: coarse) {
+  .signature-hint span:first-child { display: none }
+  .signature-hint span:last-child { display: inline }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .web-glints { animation: web-glimmer 3s ease-in-out infinite alternate }
+  .web-right .web-glints { animation-delay: -2s }
+  .signature-ink path { stroke-dasharray: 800; transition: stroke-dashoffset .65s ease }
+  .signature-word:hover .signature-ink path { stroke-dashoffset: 250 }
+}
+@keyframes web-glimmer { from { opacity: .35 } to { opacity: 1 } }
+@media (max-width: 800px) {
+  .portfolio-signature {
+    --street-height: clamp(280px, 95vw, 360px);
+    --street-offset: calc(40px + env(safe-area-inset-bottom));
+  }
+  .signature-word { width: calc(100% - 24px) }
+  .signature-hint { font-size: 12px; gap: 8px }
+  .signature-hint::before, .signature-hint::after { width: 16px }
+}

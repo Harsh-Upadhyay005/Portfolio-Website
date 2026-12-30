@@ -4,7 +4,11 @@ import Projects from "@/components/Showcase";
 import "./portfolio.css";
 import ReadingJournal from "@/components/ReadingJournal";
 import TechnicalSkills from "@/components/TechnicalSkills";
-import { SectionMenu, Album, Contact } from "@/components/PortfolioPanels";
+import { SectionMenu, Album } from "@/components/PortfolioPanels";
+import Contact from "@/components/Contact";
+import { FluidGradientText } from "@/components/fluid-gradient-text";
+import SignatureWeb from "@/components/SignatureWeb";
+import "./signature.css";
 import Image from "next/image";
 import { ArrowUpRight, ArrowUp, BookOpen, MapPin } from "lucide-react";
 import "./profile.css";
@@ -69,6 +73,15 @@ export default function Home() {
         <Contact />
         <footer><span>© {new Date().getFullYear()} Harsh Upadhyay</span><a href="#top">Back to top <ArrowUp size={16}/></a></footer>
       </main>
+      <div className="portfolio-signature">
+        <SignatureWeb />
+        <div className="signature-word">
+          <FluidGradientText text="upadhyay" />
+          <svg className="signature-ink" viewBox="0 0 400 40" fill="none" aria-hidden="true">
+            <path d="M5 26Q137 -5 392 12Q244 12 103 34" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </div>
+      </div>
       <ToastOutput />
       <Analytics />
     </div>
