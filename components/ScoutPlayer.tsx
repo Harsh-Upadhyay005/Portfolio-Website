@@ -1,26 +1,25 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState, type RefObject } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowDown, Music2, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import type { Track } from "@/lib/tracks";
 import { MusicTarget } from "./MusicOutlet";
+import IronMan from "./IronMan";
 
 type Props = {
   tracks: Track[];
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  setListening: (playing: boolean) => void;
-  anchor: RefObject<HTMLButtonElement | null>;
 };
 
 function time(seconds: number) {
   return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 }
 
-export default function ScoutPlayer({ tracks, open, setOpen, setListening, anchor }: Props) {
+export default function ScoutPlayer({ tracks }: Props) {
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const target = useContext(MusicTarget);
@@ -34,11 +33,18 @@ export default function ScoutPlayer({ tracks, open, setOpen, setListening, ancho
 
   useEffect(() => {
     if (!open || !panel.current || !anchor.current) return;
-    const bounds = anchor.current.getBoundingClientRect();
     const box = panel.current;
-    box.style.left = Math.max(12, Math.min(innerWidth - box.offsetWidth - 12,
-      bounds.left + (bounds.width - box.offsetWidth) / 2)) + "px";
-    box.style.bottom = Math.min(innerHeight - box.offsetHeight - 12, innerHeight - bounds.top + 12) + "px";
+    function positionPanel() {
+      if (!anchor.current) return;
+      const bounds = anchor.current.getBoundingClientRect();
+      const fitsAbove = bounds.top > box.offsetHeight + 24;
+      box.style.right = (fitsAbove ? 12 : Math.min(innerWidth - box.offsetWidth - 12, innerWidth - bounds.left + 8)) + "px";
+      box.style.bottom = (fitsAbove ? innerHeight - bounds.top + 12 : 12) + "px";
+    }
+    positionPanel();
+    const close = () => setOpen(false);
+    window.addEventListener("resize", positionPanel);
+    window.addEventListener("scroll", close, { passive: true });
     function dismiss(e: PointerEvent) {
       if (!box.contains(e.target as Node) && !anchor.current?.contains(e.target as Node)) setOpen(false);
     }
@@ -51,10 +57,12 @@ export default function ScoutPlayer({ tracks, open, setOpen, setListening, ancho
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("keydown", escape);
     return () => {
+      window.removeEventListener("resize", positionPanel);
+      window.removeEventListener("scroll", close);
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("keydown", escape);
     };
-  }, [open, anchor, setOpen, songs.length, error]);
+  }, [open, songs.length, error]);
 
   function start(song: Track, next: number) {
     const player = audio.current;
@@ -77,9 +85,10 @@ export default function ScoutPlayer({ tracks, open, setOpen, setListening, ancho
     start(songs[next], next);
   }
 
-  function playback(active: boolean) {
-    setPlaying(active);
-    setListening(active);
+  function togglePlayback() {
+    if (!current || !audio.current) return;
+    if (audio.current.paused) start(current, index);
+    else audio.current.pause();
   }
 
   const controls = <>
@@ -91,7 +100,7 @@ export default function ScoutPlayer({ tracks, open, setOpen, setListening, ancho
     <div className="scout-transport">
       <span>{time(position)}</span>
       <button disabled={!current} aria-label="Previous track" onClick={() => skip(-1)}><SkipBack size={16}/></button>
-      <button disabled={!current} aria-label={playing ? "Pause" : "Play"} onClick={() => playing ? audio.current?.pause() : start(current, index)}>
+      <button disabled={!current} aria-label={playing ? "Pause" : "Play"} onClick={togglePlayback}>
         {playing ? <Pause size={18}/> : <Play size={18}/>}
       </button>
       <button disabled={!current} aria-label="Next track" onClick={() => skip(1)}><SkipForward size={16}/></button>
@@ -101,15 +110,20 @@ export default function ScoutPlayer({ tracks, open, setOpen, setListening, ancho
   const warning = error && <small role="alert">Couldn’t play this file. Try another track.</small>;
 
   return (<>
-    <section ref={panel} hidden={!open} id="scout-player" aria-label="Eren’s playlist" data-html2canvas-ignore="true">
-      <audio ref={audio} onPlaying={() => playback(true)} onPause={() => playback(false)}
-        onError={() => { playback(false); setError(true); }}
+    <IronMan anchor={anchor} open={open} playing={playing} disabled={!current} onToggle={() => {
+      setOpen(!open);
+      togglePlayback();
+    }} />
+    <section ref={panel} hidden={!open} id="scout-player" aria-label="My playlist" data-html2canvas-ignore="true">
+      <audio ref={audio} onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
+        onWaiting={() => setPlaying(false)}
+        onError={() => { setPlaying(false); setError(true); }}
         onTimeUpdate={e => setPosition(e.currentTarget.currentTime)}
         onLoadedMetadata={e => setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)}
-        onEnded={() => skip(1)} />
+        onEnded={() => { setPlaying(false); skip(1); }} />
       <header data-playing={playing}>
         <span aria-hidden="true"><i/><i/><i/></span>
-        {playing ? "Eren is humming" : "Eren's playlist"}
+        {playing ? "Now playing" : "My playlist"}
       </header>
       <strong title={current?.title}>{current?.title || "No tracks yet"}</strong>
       <small>{[current?.artist, current?.album].filter(Boolean).join(" \u00b7 ") || "On rotation"}</small>
@@ -122,7 +136,7 @@ export default function ScoutPlayer({ tracks, open, setOpen, setListening, ancho
         <div key={current?.url} className="record-art" data-album={current?.album}>
           {current?.cover ? <Image unoptimized src={current.cover} width={300} height={300} alt="Album cover"/> :
             <div className="score-cover" aria-hidden="true">
-              <span>{current?.artist || "Eren’s playlist"}</span>
+              <span>{current?.artist || "My playlist"}</span>
               <b>{current?.album || <Music2 size={34}/>}</b>
             </div>}
         </div>

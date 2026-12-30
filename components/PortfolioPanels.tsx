@@ -5,7 +5,7 @@ import { playPopupSound } from "@/lib/themeSound";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Github, Linkedin, MapPin, Images, Maximize2, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin, Images, Maximize2, Search, X } from "lucide-react";
 
 // Adapted from ncdai’s Chevrons Up Down icon for a controlled disclosure.
 function MenuChevrons({ open }: { open: boolean }) {
@@ -139,46 +139,5 @@ export function Album() {
         <button aria-label="Next photo" onClick={() => change(1)}><ArrowRight size={19}/></button>
       </div>
     </dialog>
-  </section>;
-}
-
-const email = "uharsh328@gmail.com";
-
-export function Contact() {
-  const [copied, setCopied] = useState(false);
-  const [message, setMessage] = useState("");
-  return <section id="contact"><h2>Get in touch</h2>
-    <div className="contact-grid">
-      <div>
-        <small><i/> Open to opportunities</small>
-        <h3>What are you working on?</h3>
-        <p>Tell me about a project, a role or an idea you’d like to try together.</p>
-        <div className="mail"><a href={"mailto:" + email}>{email}</a>
-          <button aria-label={copied ? "Copied" : "Copy email"} onClick={async () => {
-            try { await navigator.clipboard.writeText(email); setCopied(true); setTimeout(() => setCopied(false), 2000); }
-            catch { window.prompt("Copy email", email); }
-          }}>{copied ? <Check size={17}/> : <Copy size={17}/>}</button>
-        </div>
-        <div className="networks"><a href="https://www.linkedin.com/in/harshupadhyay005"><Linkedin size={17}/> LinkedIn</a>
-          <a href="https://github.com/Harsh-Upadhyay005"><Github size={17}/> GitHub</a></div>
-        <p>Request a call</p>
-        <div className="chips">{[15,20,45].map(n => <button key={n} onClick={() => {
-          setMessage(`Could we schedule a ${n}-minute call? My preferred time and time zone are `);
-          document.getElementById("message")?.focus();
-        }}>{n} min ↗</button>)}</div>
-      </div>
-      <form className="surface" onSubmit={e => {
-        e.preventDefault();
-        const data = new FormData(e.currentTarget);
-        const subject = "Portfolio enquiry from " + data.get("name");
-        const body = message + "\n\n" + data.get("name") + "\n" + data.get("email");
-        window.location.href = "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      }}>
-        <label>Your name<input required name="name" autoComplete="name" maxLength={80}/></label>
-        <label>Email address<input required type="email" name="email" autoComplete="email"/></label>
-        <label>Message<textarea id="message" rows={4} required maxLength={1200} value={message} onChange={e => setMessage(e.target.value)}/></label>
-        <button className="pill">Open email draft <ArrowUpRight size={18}/></button>
-      </form>
-    </div>
   </section>;
 }
