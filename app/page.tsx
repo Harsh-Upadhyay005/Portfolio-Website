@@ -58,8 +58,8 @@ export default function Home() {
             <h2 id="about-title">About me</h2>
             <p className="about-lead">I like figuring out where people get stuck.</p>
             <p>I’m Harsh, a full-stack developer studying computer science and data science in Ghaziabad.</p>
-            <p>When a complaint moves between offices, who’s taking care of it? I built <a href="#app0">BharatSetu</a> to make that easy to check. With <a href="#app1">WebMeet</a>, I wanted joining a call to be as simple as opening a link.</p>
-            <p>When I’m away from code, I read and write about how we learn, pay attention, and use technology.</p>
+            <p>When I build something, I try to see it through the eyes of someone using it for the first time. Can they tell where to start? If something goes wrong, do they know what to do next?</p>
+            <p>That curiosity carries over into my reading and writing. I’m especially interested in how technology shapes what we notice and how we learn.</p>
             <div className="about-links">
               <a className="pill" href="#skills">Explore my skills <ArrowUpRight size={16}/></a>
               <a href="#blog"><BookOpen size={17}/> Reading journal</a>
