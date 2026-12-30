@@ -2,6 +2,43 @@ import type { Theme } from "./ink-bleed/types";
 
 let audio: AudioContext | undefined;
 
+// Browsers require a gesture before scroll-driven effects can play.
+export function enableWebAudio() {
+  if (!window.AudioContext) return;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === "suspended") void audio.resume().catch(() => {});
+  } catch { /* Audio is optional. */ }
+}
+
+let lastThrow = -1;
+export function playWebThrow() {
+  if (audio?.state !== "running" || document.hidden) return;
+  const now = audio.currentTime;
+  if (now - lastThrow < .14) return;
+  lastThrow = now;
+
+  // A brief pressure burst followed by a descending, filtered silk hiss.
+  const clip = audio.createBuffer(1, Math.ceil(audio.sampleRate * .24), audio.sampleRate);
+  const samples = clip.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  const noise = audio.createBufferSource();
+  noise.buffer = clip;
+  const filter = audio.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.Q.value = 2.8;
+  filter.frequency.setValueAtTime(850, now);
+  filter.frequency.exponentialRampToValueAtTime(5700, now + .032);
+  filter.frequency.exponentialRampToValueAtTime(640, now + .22);
+  const volume = audio.createGain();
+  volume.gain.setValueAtTime(0, now);
+  volume.gain.linearRampToValueAtTime(.42, now + .005);
+  volume.gain.exponentialRampToValueAtTime(.15, now + .055);
+  volume.gain.exponentialRampToValueAtTime(.0001, now + .23);
+  noise.connect(filter).connect(volume).connect(audio.destination);
+  noise.start(now);
+}
+
 export function chirp() {
   if (!window.AudioContext) return;
   try {

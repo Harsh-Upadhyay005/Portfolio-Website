@@ -11,6 +11,9 @@ import { MotionConfig } from "motion/react";
 import { playThemeSound } from "@/lib/themeSound";
 import type { Theme } from "@/lib/ink-bleed/types";
 
+// Higher values slow down both directions. 1000 ms = 1 second.
+const THEME_TRANSITION_MS = 2500;
+
 interface ThemeContextType {
   theme: Theme;
   toggleCount: number;
@@ -58,40 +61,44 @@ function getServerToggleCountSnapshot(): number {
 // The browser may defer the update until after another keypress.
 let pending: { theme: Theme } | undefined;
 
-// Join adjacent midpoints with quadratic curves to keep the ink edge rounded.
-function inkPath(x: number, y: number, radius: number, phase: number) {
-  const count = 160;
-  const points = Array.from({ length: count }, (_, i) => {
-    const angle = i * 2 * Math.PI / count;
-    const ripple = .09 * Math.sin(5 * angle + phase)
-      + .065 * Math.cos(9 * angle - phase)
-      + .05 * Math.sin(17 * angle + phase)
-      + .045 * Math.cos(31 * angle - phase)
-      + .035 * Math.sin(53 * angle + phase);
-    // Soften the deepest gaps at the last keyframe to clear every corner.
-    const r = radius * (1 + ripple * (phase === 3 ? .5 : 1));
-    return { x: x + r * Math.cos(angle), y: y + r * Math.sin(angle) };
+// The curved rings and the reveal edge share the same spoke positions.
+function spiderWeb(x: number, y: number, reach: number, theme: Theme) {
+  const spokes = Array.from({ length: 22 }, (_, i) => {
+    const angle = (i + .16 * Math.sin(i * 2.1)) * Math.PI / 11;
+    return { x: Math.cos(angle), y: Math.sin(angle) };
   });
-  const mid = (i: number) => {
-    const a = points[i], b = points[(i + 1) % points.length];
-    return [(a.x + b.x) / 2, (a.y + b.y) / 2].join(" ");
-  };
-  const curves = points.map((p, i) => ["Q", p.x, p.y, mid(i)].join(" "));
-  // Keep the same clockwise subpaths in every frame so droplets interpolate
-  // smoothly and merge into the main ink instead of cutting holes in it.
-  const drops = Array.from({ length: 48 }, (_, i) => {
-    const angle = i * 2.399963; // Golden angle distributes the spray.
-    const distance = radius * (1.14 + .15 * Math.sin(i * 7.3) - .09 * phase);
-    const cx = x + distance * Math.cos(angle);
-    const cy = y + distance * Math.sin(angle);
-    const d = Math.min(radius, 580) * (.012 + .008 * Math.cos(i * 4.7));
-    return [
-      "M", cx + d, cy,
-      "q", 0, d, -d, d, -d, 0, -d, -d,
-      0, -d, d, -d, d, 0, d, d, "Z",
-    ].join(" ");
+  function point(i: number, radius: number) {
+    const p = spokes[i % spokes.length];
+    return `${(x + p.x * radius).toFixed(2)} ${(y + p.y * radius).toFixed(2)}`;
+  }
+  function ring(radius: number) {
+    const curves = spokes.map((_, i) => {
+      const sag = radius * (.8 + .035 * Math.cos(i * 3));
+      return `C${point(i, sag)} ${point(i + 1, sag)} ${point(i + 1, radius)}`;
+    });
+    return `M${point(0, radius)} ${curves.join(" ")} Z`;
+  }
+
+  const outer = reach * 1.32;
+  const rays = spokes.map((_, i) => `M${x} ${y} L${point(i, outer)}`);
+  const rings = [];
+  for (let radius = 28; radius < outer; radius = radius * 1.21 + 22) {
+    rings.push(ring(radius));
+  }
+  const silk = theme === "dark" ? "#fff" : "#000";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${innerWidth}" height="${innerHeight}"
+    fill="none" stroke="${silk}" stroke-linejoin="round">
+    <path d="${rays.join(" ")}" stroke-width="1.6"/>
+    <path d="${rings.join(" ")}" stroke-width="1.2"/>
+  </svg>`;
+  const layer = document.createElement("div");
+  layer.setAttribute("aria-hidden", "true");
+  Object.assign(layer.style, {
+    position: "fixed", inset: "0", zIndex: "2147483647", pointerEvents: "none",
+    viewTransitionName: "theme-web",
+    backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
   });
-  return 'path("M ' + mid(count - 1) + " " + curves.join(" ") + " Z " + drops.join(" ") + '")';
+  return { layer, start: `path("${ring(1)}")`, end: `path("${ring(outer)}")` };
 }
 
 function toggleTheme(button?: HTMLElement) {
@@ -116,35 +123,44 @@ function toggleTheme(button?: HTMLElement) {
     apply();
     return;
   }
-  const anchor = button ?? document.querySelector<HTMLElement>(".portfolio-dock [data-ink-toggle]");
+  const anchor = button ?? document.querySelector<HTMLElement>(".dock-bar [data-theme-toggle]")
+    ?? document.querySelector<HTMLElement>("[data-theme-toggle]");
   const rect = anchor?.getBoundingClientRect();
   const x = rect?.width ? rect.left + rect.width / 2 : innerWidth / 2;
   const y = rect?.height ? rect.top + rect.height / 2 : innerHeight / 2;
   const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-
-  const transition = document.startViewTransition(apply);
-  void transition.ready.then(() => {
-    // Override the browser's default crossfade for the entire spread.
-    const duration = 1350;
-    const opaque = { opacity: 1, mixBlendMode: "normal" };
-    document.documentElement.animate([opaque, opaque], {
-      pseudoElement: "::view-transition-old(root)",
-      duration,
-    });
-    // The extra radius clears the farthest corner even at a trough.
-    document.documentElement.animate([
-      { ...opaque, clipPath: inkPath(x, y, 1, 0) },
-      { ...opaque, clipPath: inkPath(x, y, reach * .48, 1.5) },
-      { ...opaque, clipPath: inkPath(x, y, reach * 1.2, 3) },
-    ], {
-      pseudoElement: "::view-transition-new(root)",
-      duration,
-      easing: "cubic-bezier(.32, .05, .24, 1)",
-    });
-  }).catch(() => {
-    // A second toggle may have already interrupted this transition.
-    transition.skipTransition();
+  const web = spiderWeb(x, y, reach, next);
+  const transition = document.startViewTransition(() => {
+    if (pending !== request) return;
+    apply();
+    document.body.append(web.layer);
   });
+  const cleanup = () => web.layer.remove();
+  void transition.finished.then(cleanup, cleanup);
+  void transition.ready.then(() => {
+    const root = document.documentElement;
+    const duration = THEME_TRANSITION_MS;
+    const easing = "cubic-bezier(.35, .04, .22, 1)";
+    const opaque = { opacity: 1, mixBlendMode: "normal" };
+    root.animate([opaque, opaque], {
+      pseudoElement: "::view-transition-old(root)", duration,
+    });
+    root.animate([
+      { ...opaque, clipPath: web.start },
+      { ...opaque, clipPath: web.end },
+    ], {
+      pseudoElement: "::view-transition-new(root)", duration, easing,
+    });
+    // Draw the silk slightly ahead of the changing background.
+    root.animate([{ clipPath: web.start }, { clipPath: web.end }], {
+      pseudoElement: "::view-transition-new(theme-web)", duration: duration * .765, easing,
+    });
+    root.animate([
+      { opacity: .95 }, { opacity: .78, offset: .48 }, { opacity: 0 },
+    ], {
+      pseudoElement: "::view-transition-new(theme-web)", duration, fill: "forwards",
+    });
+  }).catch(() => transition.skipTransition());
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
