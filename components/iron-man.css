@@ -1,0 +1,60 @@
+.iron-man {
+  position: fixed;
+  z-index: 37;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: clamp(84px, calc((100vw - 1120px) / 2 - 16px), 130px);
+  border: 0;
+  border-radius: 36%;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.iron-man:disabled { cursor: default }
+.iron-man:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+.iron-man svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 2px 2px #28101635) }
+.iron-man:hover svg { filter: drop-shadow(0 2px 5px #1bbfe570) }
+.im-flight { transform-origin: 80px 130px; transform: translateY(28px) }
+.im-core { filter: drop-shadow(0 0 4px #32eaff) }
+.im-shadow { transform: translateY(28px); transform-origin: 80px 234px }
+.im-thigh { transform-origin: 66px 132px; transform: rotate(2deg) }
+.im-calf { transform-origin: 59px 174px }
+.im-torso { transform-origin: 80px 130px }
+.im-arm { transform-origin: 49px 60px }
+.im-forearm { transform-origin: 42px 92px; transform: rotate(-38deg) }
+.im-rotor { transform: translate(20px,-9px) }
+.im-helmet { transform-origin: 80px 52px; transform: translateY(3px) scaleY(.92) }
+.im-jet { opacity: 0; filter: drop-shadow(0 0 4px #ff8c00) }
+
+.im-weld { opacity: 0; filter: drop-shadow(0 0 2px #ffac29) }
+.im-charge { filter: drop-shadow(0 0 3px #00d9ff) }
+.iron-man[data-playing=true] .im-flight { transform: translateY(-7px) }
+.iron-man[data-playing=true] .im-shadow { opacity: .38; transform: translateY(28px) scaleX(.68) }
+.iron-man[data-playing=true] .im-flight > .im-thigh { transform: rotate(29deg) }
+.iron-man[data-playing=true] .im-flight > .im-thigh .im-calf { transform: rotate(-60deg) }
+.iron-man[data-playing=true] :is(.im-forearm,.im-helmet) { transform: none }
+.iron-man[data-playing=true] .im-assembly { display: none }
+.iron-man[data-playing=true] .im-jet { opacity: 1 }
+@media (prefers-reduced-motion: no-preference) {
+  .iron-man :is(.im-thigh,.im-calf,.im-flight,.im-helmet,.im-shadow,.im-forearm) { transition: transform .45s ease, opacity .3s }
+  .iron-man[data-playing=true] .im-arm { animation: im-balance 2.2s ease-in-out infinite }
+  .iron-man[data-playing=true] .im-flight > g > .im-arm { animation-delay: -1.1s }
+  .iron-man[data-playing=true] .im-flight { animation: im-hover 2.2s ease-in-out infinite }
+  .iron-man[data-playing=true] .im-jet { animation: im-burn .14s ease-in-out infinite alternate }
+  .iron-man[data-playing=true] .im-palm .im-jet { animation-delay: -.08s }
+}
+@keyframes im-balance {
+  0%, 100% { rotate: -4deg }
+  50% { rotate: 6deg }
+}
+@keyframes im-hover {
+  0%, 100% { translate: -2px 0; rotate: -1deg }
+  25%, 75% { filter: blur(.35px) }
+  50% { translate: 2px -9px; rotate: 1deg; filter: blur(0) }
+}
+@keyframes im-burn { from { transform: scale(.92,.78) } to { transform: scale(1.1,1.16) } }
+@media (max-width: 800px) {
+  .iron-man { width: 70px; bottom: 80px; right: 3px }
+}
+body:has(dialog[open], [role="dialog"], form:focus-within) .iron-man { visibility: hidden }

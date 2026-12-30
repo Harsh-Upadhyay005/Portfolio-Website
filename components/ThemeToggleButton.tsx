@@ -60,7 +60,7 @@ export default function ThemeToggleButton({ className = "" }: ThemeToggleButtonP
   return (
     <button
       type="button"
-      data-ink-toggle
+      data-theme-toggle
       onClick={event => toggleTheme(event.currentTarget)}
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={theme === "dark"}
